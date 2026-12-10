@@ -1,0 +1,2517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Statistika SMA: Arena Panem</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #0b0e13;
+      --bg-panel: #141922;
+      --bg-card: #1c2330;
+      --gold: #e0a938;
+      --gold-light: #f7cf6e;
+      --ember: #e0532c;
+      --green: #2f855a;
+      --red: #c53030;
+      --text: #edf2f7;
+      --muted: #a0aec0;
+      --border: #2d3748;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #1d2432 0%, var(--bg-dark) 75%);
+      color: var(--text);
+      min-height: 100vh;
+      margin: 0;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .font-panem {
+      font-family: 'Cinzel', 'Inter', serif;
+    }
+
+    .game-shell {
+      width: 100%;
+      max-width: 980px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .game-header {
+      background: linear-gradient(90deg, #10141c 0%, #241b12 50%, #10141c 100%);
+      border-bottom: 2px solid var(--gold);
+      padding: 16px 20px;
+    }
+
+    .emblem-ring {
+      width: 46px;
+      height: 46px;
+      border-radius: 9999px;
+      border: 2px solid var(--gold);
+      background: rgba(224, 169, 56, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(224, 169, 56, 0.25);
+      flex-shrink: 0;
+    }
+
+    .hud-pill {
+      background: rgba(28, 35, 48, 0.92);
+      border: 1px solid rgba(224, 169, 56, 0.35);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .screen {
+      display: none;
+      padding: 22px;
+      animation: screenFade 0.3s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes screenFade {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .char-card {
+      background: #141a24;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .char-card:hover {
+      border-color: rgba(224, 169, 56, 0.65);
+      transform: translateY(-2px);
+    }
+
+    .char-card.selected {
+      border-color: var(--gold);
+      background: rgba(224, 169, 56, 0.12);
+      box-shadow: 0 0 20px rgba(224, 169, 56, 0.18);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), #b97d17);
+      color: #11141a;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 14px rgba(224, 169, 56, 0.25);
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+
+    .btn-ember {
+      background: linear-gradient(135deg, #f0653a, var(--ember));
+      color: #ffffff;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-ember:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: #151b26;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 11px 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .dialogue-card {
+      background: linear-gradient(135deg, rgba(20, 26, 36, 0.95), rgba(34, 27, 19, 0.85));
+      border-left: 4px solid var(--gold);
+      border-top: 1px solid rgba(224, 169, 56, 0.2);
+      border-right: 1px solid rgba(224, 169, 56, 0.2);
+      border-bottom: 1px solid rgba(224, 169, 56, 0.2);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .formula-box {
+      background: #0f131b;
+      border: 1px dashed rgba(224, 169, 56, 0.65);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: var(--gold-light);
+      font-size: 0.93rem;
+      line-height: 1.75;
+      overflow-x: auto;
+    }
+
+    .math-var {
+      font-style: italic;
+      font-family: Georgia, 'Times New Roman', serif;
+      color: #fde68a;
+    }
+
+    .x-bar {
+      display: inline-block;
+      border-top: 1.5px solid currentColor;
+      line-height: 1;
+      padding-top: 1px;
+      font-style: italic;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: center;
+      font-size: 0.85em;
+      margin: 0 3px;
+    }
+
+    .frac > span:first-child {
+      border-bottom: 1px solid currentColor;
+      padding: 0 4px 1px;
+    }
+
+    .frac > span:last-child {
+      padding: 1px 4px 0;
+    }
+
+    .example-box {
+      background: rgba(15, 23, 42, 0.85);
+      border-left: 4px solid #38bdf8;
+      border-top: 1px solid rgba(56, 189, 248, 0.22);
+      border-right: 1px solid rgba(56, 189, 248, 0.22);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #e2e8f0;
+      font-size: 0.92rem;
+      line-height: 1.7;
+    }
+
+    .pitfall-box {
+      background: rgba(120, 53, 15, 0.24);
+      border-left: 4px solid #f59e0b;
+      border-top: 1px solid rgba(245, 158, 11, 0.28);
+      border-right: 1px solid rgba(245, 158, 11, 0.28);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: 12px;
+      padding: 13px 16px;
+      color: #fef3c7;
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+    .concept-tab-btn {
+      background: #121722;
+      color: #cbd5e1;
+      border: 1px solid #2d3748;
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .concept-tab-btn:hover {
+      border-color: rgba(224, 169, 56, 0.6);
+      color: #f7cf6e;
+    }
+
+    .concept-tab-btn.active-tab {
+      background: rgba(224, 169, 56, 0.18);
+      border-color: #f7cf6e;
+      color: #fde68a;
+    }
+
+    table.stat-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.9rem;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    table.stat-table th,
+    table.stat-table td {
+      border: 1px solid #2f3b4f;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    table.stat-table th {
+      background: #121722;
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    table.stat-table td {
+      background: rgba(16, 21, 31, 0.75);
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #141a24;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 13px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: rgba(224, 169, 56, 0.1);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.opt-correct {
+      background: rgba(47, 133, 90, 0.24);
+      border-color: #48bb78;
+      color: #c6f6d5;
+      font-weight: 600;
+    }
+
+    .option-btn.opt-wrong {
+      background: rgba(197, 48, 48, 0.24);
+      border-color: #f56565;
+      color: #fed7d7;
+    }
+
+    .sector-pill {
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: #131822;
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .sector-pill.done {
+      border-color: #48bb78;
+      color: #9ae6b4;
+      background: rgba(47, 133, 90, 0.12);
+    }
+
+    .sector-pill.active {
+      border-color: var(--gold);
+      color: var(--gold-light);
+      background: rgba(224, 169, 56, 0.14);
+      font-weight: 700;
+    }
+
+    .certificate-frame {
+      background: linear-gradient(145deg, #fffdf8 0%, #f5ebd4 100%);
+      color: #1a202c;
+      border: 10px double #9a6714;
+      border-radius: 16px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .certificate-name {
+      font-size: clamp(1.45rem, 3.5vw, 2.1rem);
+      font-weight: 800;
+      color: #1a202c;
+      border-bottom: 2px solid #9a6714;
+      display: inline-block;
+      padding: 4px 24px;
+      margin: 8px 0;
+    }
+
+    .certificate-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #8a5a10, #b67b1b);
+      color: #fffdf8;
+      padding: 8px 22px;
+      border-radius: 9999px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 0.95rem;
+      margin: 12px 0 14px;
+    }
+
+    /* Interactive Arena Stage Visuals */
+    .arena-stage-card {
+      background: linear-gradient(180deg, #0d121a 0%, #141b27 100%);
+      border: 1px solid rgba(224, 169, 56, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .arena-svg-wrap {
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: #090d14;
+    }
+
+    .arena-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 245px;
+    }
+
+    .arena-marker-group {
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fog-layer-fade {
+      transition: opacity 0.65s ease;
+    }
+
+    .beacon-glow {
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .shield-dome-anim {
+      transition: opacity 0.45s ease, stroke-dashoffset 0.5s ease;
+    }
+
+    @keyframes pulseBeacon {
+      0%, 100% {
+        opacity: 0.75;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.12);
+      }
+    }
+
+    .beacon-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseBeacon 2.2s infinite ease-in-out;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 9, 15, 0.85);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 740px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #161d29;
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      animation: screenFade 0.25s ease;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      body * {
+        visibility: hidden;
+      }
+      #certificate-print-area,
+      #certificate-print-area * {
+        visibility: visible;
+      }
+      #certificate-print-area {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        margin: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <!-- HEADER & HUD -->
+    <header class="game-header flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="emblem-ring" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f7cf6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2c2.5 3.5 5 5.5 5 9a5 5 0 0 1-10 0c0-2.5 1.5-4.5 3-6-.2 2 .8 3 2 3-1-2-.5-4.5 0-6z" />
+            <circle cx="12" cy="18" r="2.5" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-panem text-base sm:text-xl font-bold tracking-wider text-amber-300 uppercase">
+            Statistika SMA: Arena Panem
+          </h1>
+          <p class="text-xs text-slate-400">Misi Eksplorasi &amp; Analisis Data Matematika SMA</p>
+        </div>
+      </div>
+
+      <div id="hud-bar" class="hidden flex-wrap items-center gap-2">
+        <div class="hud-pill">Tribut: <span id="hud-tribut" class="text-amber-300">-</span></div>
+        <div class="hud-pill">Nyawa: <span id="hud-hp" class="text-rose-400">❤️❤️❤️</span></div>
+        <div class="hud-pill">Skor: <span id="hud-score" class="text-amber-300">0</span></div>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: REGISTRASI TRIBUT -->
+    <section id="screen-intro" class="screen active">
+      <div class="mb-5">
+        <span class="inline-block text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30 mb-2">
+          Registrasi Tribut Panem
+        </span>
+        <h2 class="font-panem text-xl sm:text-2xl font-bold text-amber-300">
+          Selamat Datang di Arena Statistika
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base mt-1 leading-relaxed">
+          Daftarkan identitasmu sebagai Tribut, pilih peran karakter, pelajari materi lengkap Statistika SMA di empat sektor, dan hadapi 15 soal Final Try Out melawan Head Gamemaker.
+        </p>
+      </div>
+
+      <form id="intro-form" class="panel-card space-y-4" novalidate>
+        <div>
+          <label for="input-nama" class="block text-sm font-semibold text-amber-200 mb-1.5">
+            Nama Lengkap Tribut
+          </label>
+          <input
+            id="input-nama"
+            name="nama"
+            type="text"
+            autocomplete="name"
+            placeholder="Contoh: Katniss Everdeen"
+            class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-4 py-3 text-sm sm:text-base text-slate-100 focus:outline-none focus:border-amber-400"
+          />
+        </div>
+
+        <div>
+          <label for="input-kelas" class="block text-sm font-semibold text-amber-200 mb-1.5">
+            Kelas / Distrik
+          </label>
+          <input
+            id="input-kelas"
+            name="kelas"
+            type="text"
+            placeholder="Contoh: XII IPA 2 / Distrik 12"
+            class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-4 py-3 text-sm sm:text-base text-slate-100 focus:outline-none focus:border-amber-400"
+          />
+        </div>
+
+        <div>
+          <span class="block text-sm font-semibold text-amber-200 mb-2">Pilih Karakter Tribut</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div
+              id="char-archer"
+              class="char-card selected"
+              role="button"
+              tabindex="0"
+              data-char="archer"
+            >
+              <div class="flex items-center gap-3 mb-2">
+                <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 20c5-1 10-6 11-11" />
+                    <path d="M4 20c1-5 6-10 11-11" />
+                    <path d="M9 15L20 4" />
+                    <path d="M15 4h5v5" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="font-bold text-slate-100">Archer of District 12</div>
+                  <div class="text-xs text-amber-300/90">Bidikan Akurat &amp; Insting Tajam</div>
+                </div>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Fokus membaca pola data, tepi kelas, dan letak kuartil/desil dengan ketelitian tinggi.
+              </p>
+            </div>
+
+            <div
+              id="char-strategist"
+              class="char-card"
+              role="button"
+              tabindex="0"
+              data-char="strategist"
+            >
+              <div class="flex items-center gap-3 mb-2">
+                <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="font-bold text-slate-100">Strategist of District 3</div>
+                  <div class="text-xs text-amber-300/90">Kalkulasi Terukur &amp; Analitis</div>
+                </div>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Unggul menyusun perhitungan mean, median, modus, ragam, serta simpangan baku data berkelompok.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div id="intro-alert" class="hidden rounded-xl bg-rose-950/75 border border-rose-500/60 px-4 py-3 text-sm text-rose-200"></div>
+
+        <div class="pt-1 flex flex-wrap items-center gap-3">
+          <button type="submit" id="btn-start-briefing" class="btn-gold w-full sm:w-auto">
+            Masuk ke Briefing Capitol ➡️
+          </button>
+          <button type="button" id="btn-demo-fill" class="btn-ghost text-xs sm:text-sm w-full sm:w-auto">
+            ✨ Isi Cepat Mode Latihan
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- SCREEN 2: TUJUAN PEMBELAJARAN -->
+    <section id="screen-objectives" class="screen">
+      <h2 class="font-panem text-xl sm:text-2xl font-bold text-amber-300 mb-3">
+        Briefing Capitol: Tujuan Pembelajaran
+      </h2>
+
+      <div class="dialogue-card flex items-start gap-3.5 mb-5">
+        <div class="w-12 h-12 rounded-xl bg-slate-900 border border-amber-400/60 flex items-center justify-center text-xl shrink-0">
+          🎖️
+        </div>
+        <div>
+          <div class="font-bold text-amber-300 text-sm">Mentor Haymitch (Pengarah Arena)</div>
+          <p class="text-sm text-slate-200 mt-1 leading-relaxed">
+            &ldquo;Perhatikan arahannya, <span id="briefing-name" class="font-bold text-amber-300">Tribut</span>! Setiap sektor menguji pemahaman statistika SMA yang berbeda. Pahami tujuan misi ini sebelum kamu melangkah ke gerbang pertama.&rdquo;
+          </p>
+        </div>
+      </div>
+
+      <div class="panel-card mb-5">
+        <h3 class="font-bold text-amber-200 text-base mb-3">
+          Peta Tujuan Pembelajaran &amp; Tahapan Arena:
+        </h3>
+        <div class="space-y-3 text-sm text-slate-200">
+          <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
+            <span class="font-bold text-amber-300">Sektor 1 — Penyajian Data &amp; Distribusi Frekuensi:</span>
+            Mengidentifikasi batas kelas, tepi bawah/atas, panjang kelas, titik tengah, serta membaca informasi pada tabel dan histogram data berkelompok.
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
+            <span class="font-bold text-amber-300">Sektor 2 — Ukuran Pemusatan Data Berkelompok:</span>
+            Menghitung nilai <em>Mean</em> (<span class="x-bar">x</span>), <em>Median</em> (<span class="math-var">Me</span>), dan <em>Modus</em> (<span class="math-var">Mo</span>) pada data berkelompok.
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
+            <span class="font-bold text-amber-300">Sektor 3 — Ukuran Letak Data:</span>
+            Menentukan nilai Kuartil (<span class="math-var">Q</span><sub>1</sub>, <span class="math-var">Q</span><sub>2</sub>, <span class="math-var">Q</span><sub>3</sub>), Desil (<span class="math-var">D</span><sub>i</sub>), dan Persentil (<span class="math-var">P</span><sub>i</sub>) dari data berkelompok maupun data tunggal.
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
+            <span class="font-bold text-amber-300">Sektor 4 — Ukuran Penyebaran Data:</span>
+            Menghitung Jangkauan (<span class="math-var">R</span>), Jangkauan Antarkuartil (<span class="math-var">H</span>), Simpangan Rata-rata (<span class="math-var">SR</span>), Ragam (<span class="math-var">S</span><sup>2</sup>), dan Simpangan Baku (<span class="math-var">S</span>).
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
+            <span class="font-bold text-amber-300">Sektor 5 — Final Try Out (15 Soal):</span>
+            Menyelesaikan 15 soal evaluasi komprehensif Statistika SMA dalam batas waktu 15 menit untuk meraih gelar Pemenang Arena.
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <button type="button" id="btn-enter-sector-1" class="btn-gold">
+          Mulai Misi Sektor 1 🔥
+        </button>
+        <button type="button" id="btn-back-intro" class="btn-ghost">
+          ⬅️ Kembali ke Registrasi
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: MATERI SEKTOR (1 - 4) -->
+    <section id="screen-lesson" class="screen">
+      <div id="map-lesson" class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 id="lesson-heading" class="font-panem text-lg sm:text-2xl font-bold text-amber-300"></h2>
+        <div id="lesson-subtopic-tabs" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="dialogue-card flex items-start gap-3.5 mb-4">
+        <div class="w-12 h-12 rounded-xl bg-slate-900 border border-amber-400/60 flex items-center justify-center text-xl shrink-0">
+          🧭
+        </div>
+        <div>
+          <div class="font-bold text-amber-300 text-sm">Catatan Mentor untuk Sektor Ini</div>
+          <p id="lesson-mentor-note" class="text-sm text-slate-200 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div id="lesson-body" class="panel-card mb-5 space-y-4 text-sm sm:text-base text-slate-200"></div>
+
+      <div class="arena-stage-card mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">
+              Pratinjau Lokasi Arena
+            </span>
+            <h3 id="lesson-arena-title" class="font-panem text-sm sm:text-base font-bold text-slate-100"></h3>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/30">
+            Jalur Siap Ditempuh
+          </span>
+        </div>
+        <div id="lesson-arena-visual" class="arena-svg-wrap"></div>
+        <p id="lesson-arena-caption" class="text-xs text-slate-400 mt-2 mb-0 leading-relaxed"></p>
+      </div>
+
+      <button type="button" id="btn-start-challenge" class="btn-ember">
+        Mulai Tantangan Arena 🧭
+      </button>
+    </section>
+
+    <!-- SCREEN 4: TANTANGAN SEKTOR (1 - 4) -->
+    <section id="screen-challenge" class="screen">
+      <div id="map-challenge" class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4"></div>
+
+      <div class="arena-stage-card mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">
+              Visualisasi Arena Interaktif
+            </span>
+            <h3 id="challenge-arena-title" class="font-panem text-sm sm:text-base font-bold text-slate-100"></h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-review-material" class="btn-ghost text-xs py-1.5 px-3">
+              📖 Lihat Ulang Materi
+            </button>
+            <span id="challenge-arena-progress-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-900 text-amber-300 border border-amber-400/35">
+              Progres Sektor: 0%
+            </span>
+          </div>
+        </div>
+        <div id="challenge-arena-visual" class="arena-svg-wrap"></div>
+        <div id="challenge-arena-log" class="mt-2.5 text-xs sm:text-sm text-amber-200/95 bg-slate-950/75 border border-slate-800 rounded-lg px-3 py-2">
+          Posisikan Tribut di titik awal dan jawab soal statistika untuk menggerakkan progres arena.
+        </div>
+      </div>
+
+      <div class="dialogue-card flex items-start gap-3.5 mb-4">
+        <div id="enemy-icon" class="w-12 h-12 rounded-xl bg-amber-950/60 border border-amber-400/50 flex items-center justify-center text-xl shrink-0">
+          🧭
+        </div>
+        <div>
+          <div id="enemy-title" class="font-bold text-amber-300 text-sm">Pengarah Tantangan Arena</div>
+          <p id="enemy-speech" class="text-sm text-slate-200 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span id="challenge-step" class="text-xs font-bold uppercase tracking-wider text-amber-300">
+            Tantangan 1 dari 2
+          </span>
+          <span class="text-xs text-slate-400">+100 Poin jika Benar</span>
+        </div>
+
+        <div id="challenge-question" class="text-sm sm:text-base text-slate-100 leading-relaxed mb-4"></div>
+        <div id="challenge-options" class="space-y-2.5"></div>
+
+        <div id="challenge-feedback" class="hidden mt-4 rounded-xl p-4 text-sm leading-relaxed"></div>
+
+        <div id="challenge-next-box" class="hidden mt-4">
+          <button type="button" id="challenge-next-btn" class="btn-gold">
+            Lanjutkan ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: SEKTOR 5 - FINAL TRY OUT (15 SOAL) -->
+    <section id="screen-tryout" class="screen">
+      <div id="map-tryout" class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4"></div>
+
+      <h2 class="font-panem text-lg sm:text-2xl font-bold text-amber-300 mb-2">
+        Sektor 5: The Capitol Final Arena — Try Out 15 Soal
+      </h2>
+
+      <!-- Pre-Try Out Complete Formula & Review Drawer -->
+      <div class="panel-card mb-4 border-amber-400/40">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">
+              Pusat Belajar &amp; Ringkasan Rumus Lengkap (Sektor 1–4)
+            </span>
+            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+              Buka ringkasan lengkap rumus dan jebakan umum statistika SMA kapan saja saat mengerjakan 15 soal Try Out.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="toggle-study-guide-btn"
+            class="btn-ghost text-xs sm:text-sm"
+          >
+            📚 Buka Panduan Lengkap &amp; Rumus
+          </button>
+        </div>
+
+        <div id="tryout-study-guide" class="hidden mt-4 pt-4 border-t border-slate-800 space-y-4 text-sm text-slate-200">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div class="formula-box">
+              <div class="font-bold text-amber-300 mb-1">A. Penyajian &amp; Distribusi Frekuensi</div>
+              &bull; Tepi Bawah (<span class="math-var">Tb</span>) = Batas Bawah &minus; 0,5<br>
+              &bull; Tepi Atas (<span class="math-var">Ta</span>) = Batas Atas + 0,5<br>
+              &bull; Panjang Kelas (<span class="math-var">p</span>) = <span class="math-var">Ta</span> &minus; <span class="math-var">Tb</span> = <span class="math-var">Bb</span><sub>2</sub> &minus; <span class="math-var">Bb</span><sub>1</sub><br>
+              &bull; Titik Tengah (<span class="math-var">x</span><sub>i</sub>) = &frac12;(<span class="math-var">Bb</span> + <span class="math-var">Ba</span>)<br>
+              &bull; Frekuensi Kumulatif (<span class="math-var">f</span><sub>k</sub>) = jumlah <span class="math-var">f</span> kelas-kelas sebelumnya
+            </div>
+            <div class="formula-box">
+              <div class="font-bold text-amber-300 mb-1">B. Ukuran Pemusatan Data Berkelompok</div>
+              &bull; Mean (<span class="x-bar">x</span>) = <span class="frac"><span>&Sigma;(<span class="math-var">f</span><sub>i</sub> &middot; <span class="math-var">x</span><sub>i</sub>)</span><span>&Sigma;<span class="math-var">f</span><sub>i</sub></span></span><br>
+              &bull; Median (<span class="math-var">Me</span>) = <span class="math-var">Tb</span> + <span class="frac"><span>&frac12;<span class="math-var">n</span> &minus; <span class="math-var">f</span><sub>k</sub></span><span><span class="math-var">f</span><sub>Me</sub></span></span> &times; <span class="math-var">p</span><br>
+              &bull; Modus (<span class="math-var">Mo</span>) = <span class="math-var">Tb</span> + <span class="frac"><span><span class="math-var">d</span><sub>1</sub></span><span><span class="math-var">d</span><sub>1</sub> + <span class="math-var">d</span><sub>2</sub></span></span> &times; <span class="math-var">p</span><br>
+              &nbsp;&nbsp;(<span class="math-var">d</span><sub>1</sub> = <span class="math-var">f</span><sub>Mo</sub> &minus; <span class="math-var">f</span><sub>sblm</sub> ; <span class="math-var">d</span><sub>2</sub> = <span class="math-var">f</span><sub>Mo</sub> &minus; <span class="math-var">f</span><sub>stlh</sub>)
+            </div>
+            <div class="formula-box">
+              <div class="font-bold text-amber-300 mb-1">C. Ukuran Letak (<span class="math-var">Q</span>, <span class="math-var">D</span>, <span class="math-var">P</span>)</div>
+              &bull; Kuartil ke-<span class="math-var">i</span> (<span class="math-var">Q</span><sub>i</sub>): letak = <span class="frac"><span><span class="math-var">i</span></span><span>4</span></span><span class="math-var">n</span> &nbsp;(<span class="math-var">i</span> = 1, 2, 3)<br>
+              &bull; Desil ke-<span class="math-var">i</span> (<span class="math-var">D</span><sub>i</sub>): letak = <span class="frac"><span><span class="math-var">i</span></span><span>10</span></span><span class="math-var">n</span> &nbsp;(<span class="math-var">i</span> = 1..9)<br>
+              &bull; Persentil ke-<span class="math-var">i</span> (<span class="math-var">P</span><sub>i</sub>): letak = <span class="frac"><span><span class="math-var">i</span></span><span>100</span></span><span class="math-var">n</span> &nbsp;(<span class="math-var">i</span> = 1..99)<br>
+              &bull; Rumus umum: <span class="math-var">Tb</span> + <span class="frac"><span>Letak &minus; <span class="math-var">f</span><sub>k</sub></span><span><span class="math-var">f</span><sub>kelas</sub></span></span> &times; <span class="math-var">p</span><br>
+              &bull; <span class="math-var">Q</span><sub>2</sub> = <span class="math-var">D</span><sub>5</sub> = <span class="math-var">P</span><sub>50</sub> = <span class="math-var">Me</span>
+            </div>
+            <div class="formula-box">
+              <div class="font-bold text-amber-300 mb-1">D. Ukuran Penyebaran Data</div>
+              &bull; Jangkauan (<span class="math-var">R</span>) = <span class="math-var">X</span><sub>maks</sub> &minus; <span class="math-var">X</span><sub>min</sub><br>
+              &bull; Jangkauan Antarkuartil (<span class="math-var">H</span>) = <span class="math-var">Q</span><sub>3</sub> &minus; <span class="math-var">Q</span><sub>1</sub><br>
+              &bull; Simpangan Kuartil (<span class="math-var">Q</span><sub>d</sub>) = &frac12;(<span class="math-var">Q</span><sub>3</sub> &minus; <span class="math-var">Q</span><sub>1</sub>)<br>
+              &bull; Simpangan Rata-rata (<span class="math-var">SR</span>) = <span class="frac"><span>&Sigma; <span class="math-var">f</span><sub>i</sub>|<span class="math-var">x</span><sub>i</sub> &minus; <span class="x-bar">x</span>|</span><span>&Sigma;<span class="math-var">f</span><sub>i</sub></span></span><br>
+              &bull; Ragam (<span class="math-var">S</span><sup>2</sup>) = <span class="frac"><span>&Sigma; <span class="math-var">f</span><sub>i</sub>(<span class="math-var">x</span><sub>i</sub> &minus; <span class="x-bar">x</span>)<sup>2</sup></span><span>&Sigma;<span class="math-var">f</span><sub>i</sub></span></span> &nbsp;|&nbsp; Simpangan Baku (<span class="math-var">S</span>) = &radic;<span class="math-var">S</span><sup>2</sup>
+            </div>
+          </div>
+
+          <div class="pitfall-box">
+            <div class="font-bold text-amber-300 mb-1">⚠️ Ringkasan Jebakan Umum Saat Ujian Statistika SMA</div>
+            1. <strong>Batas vs Tepi:</strong> Nilai interval 45&ndash;49 memiliki batas 45 dan 49, tetapi tepinya 44,5 dan 49,5.<br>
+            2. <strong>Frekuensi Kumulatif (<span class="math-var">f</span><sub>k</sub>):</strong> Selalu jumlahkan frekuensi <em>sebelum</em> kelas median/kuartil/desil, bukan termasuk kelasnya.<br>
+            3. <strong>Transformasi Linear Data (<span class="math-var">ax</span> + <span class="math-var">b</span>):</strong> Mean, Median, Modus, dan Kuartil berubah menjadi <span class="math-var">a</span>(nilai) + <span class="math-var">b</span>, sedangkan ukuran penyebaran (<span class="math-var">R</span>, <span class="math-var">H</span>, <span class="math-var">Q</span><sub>d</sub>, <span class="math-var">SR</span>, <span class="math-var">S</span>) hanya dikalikan |<span class="math-var">a</span>| (tidak ditambah <span class="math-var">b</span>), dan Ragam (<span class="math-var">S</span><sup>2</sup>) dikalikan <span class="math-var">a</span><sup>2</sup>.
+          </div>
+        </div>
+      </div>
+
+      <div class="arena-stage-card mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">
+              Visualisasi Stadium Puncak Capitol
+            </span>
+            <h3 class="font-panem text-sm sm:text-base font-bold text-slate-100">
+              The Capitol Final Arena — Menara Suar Kemenangan
+            </h3>
+          </div>
+          <span id="tryout-arena-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/35">
+            Suar Aktif: 0 / 15 Soal Benar
+          </span>
+        </div>
+        <div id="tryout-arena-visual" class="arena-svg-wrap"></div>
+        <div id="tryout-arena-log" class="mt-2.5 text-xs sm:text-sm text-amber-200/95 bg-slate-950/75 border border-slate-800 rounded-lg px-3 py-2">
+          Setiap jawaban benar menyalakan lampu suar Capitol dan menaikkan posisi Tribut menuju puncak arena.
+        </div>
+      </div>
+
+      <div class="dialogue-card flex items-start gap-3.5 mb-4">
+        <div class="w-12 h-12 rounded-xl bg-slate-900 border border-amber-400/60 flex items-center justify-center text-xl shrink-0">
+          👑
+        </div>
+        <div>
+          <div class="font-bold text-amber-300 text-sm">Head Gamemaker Seneca</div>
+          <p class="text-sm text-slate-200 mt-1 leading-relaxed">
+            &ldquo;Ini babak puncak di Arena! Jawab 15 soal Statistika SMA berikut dengan cermat sebelum waktu 15 menit berakhir.&rdquo;
+          </p>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <span id="tryout-progress" class="text-sm font-bold text-amber-300">Soal 1 dari 15</span>
+            <span id="tryout-score-tally" class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-500/40">
+              Benar: 0 | Dijawab: 0/15
+            </span>
+          </div>
+          <span id="tryout-timer" class="text-xs sm:text-sm font-bold px-3 py-1 rounded-lg bg-rose-950/80 text-rose-300 border border-rose-500/40">
+            ⏱️ Sisa Waktu: 15:00
+          </span>
+        </div>
+
+        <div id="tryout-question" class="text-sm sm:text-base text-slate-100 leading-relaxed mb-4"></div>
+        <div id="tryout-options" class="space-y-2.5"></div>
+
+        <div id="tryout-feedback" class="hidden mt-4 rounded-xl p-4 text-sm leading-relaxed"></div>
+
+        <div id="tryout-next-box" class="hidden mt-4">
+          <button type="button" id="tryout-next-btn" class="btn-gold">
+            Soal Berikutnya ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 6: REFLEKSI PEMBELAJARAN -->
+    <section id="screen-reflection" class="screen">
+      <h2 class="font-panem text-xl sm:text-2xl font-bold text-amber-300 mb-2">
+        Refleksi Pembelajaran Tribut
+      </h2>
+      <p class="text-sm sm:text-base text-slate-300 mb-4 leading-relaxed">
+        Sebelum Capitol menerbitkan Sertifikat Pemenang Arena, tuliskan refleksi singkat atas perjalanan belajarmu hari ini.
+      </p>
+
+      <div id="tryout-recap-banner" class="panel-card mb-4 border-amber-400/40 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Rekap Hasil Akhir Arena</div>
+          <div id="recap-stats-text" class="text-sm text-slate-200 mt-0.5">Skor Akhir: 0 Poin</div>
+        </div>
+        <div id="recap-title-pill" class="text-xs font-bold px-3 py-1.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40">
+          ARENA SURVIVOR OF STATISTICS
+        </div>
+      </div>
+
+      <div class="panel-card space-y-4">
+        <div>
+          <label for="ref-strongest" class="block text-sm font-semibold text-amber-200 mb-1.5">
+            1. Materi Statistika mana yang paling kamu kuasai?
+          </label>
+          <select
+            id="ref-strongest"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-amber-400"
+          >
+            <option value="Penyajian Data & Distribusi Frekuensi">Penyajian Data &amp; Distribusi Frekuensi</option>
+            <option value="Ukuran Pemusatan Data Berkelompok (Mean, Median, Modus)">Ukuran Pemusatan Data Berkelompok (Mean, Median, Modus)</option>
+            <option value="Ukuran Letak Data (Kuartil, Desil, Persentil)">Ukuran Letak Data (Kuartil, Desil, Persentil)</option>
+            <option value="Ukuran Penyebaran Data (Jangkauan, Simpangan, Ragam, Simpangan Baku)">Ukuran Penyebaran Data (Jangkauan, Simpangan, Ragam, Simpangan Baku)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="ref-practice" class="block text-sm font-semibold text-amber-200 mb-1.5">
+            2. Bagian mana yang masih perlu kamu latih kembali?
+          </label>
+          <input
+            id="ref-practice"
+            type="text"
+            placeholder="Contoh: Menghitung desil dan simpangan baku pada tabel berkelompok..."
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-amber-400"
+          />
+        </div>
+
+        <div>
+          <label for="ref-experience" class="block text-sm font-semibold text-amber-200 mb-1.5">
+            3. Bagaimana pengalaman belajarmu selama bermain di Arena Panem?
+          </label>
+          <textarea
+            id="ref-experience"
+            rows="3"
+            placeholder="Tuliskan kesan, tantangan, atau hal menarik yang kamu rasakan..."
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-amber-400"
+          ></textarea>
+        </div>
+
+        <div id="reflection-alert" class="hidden rounded-xl bg-rose-950/70 border border-rose-500/60 px-4 py-3 text-sm text-rose-200"></div>
+        <div id="reflection-copied" class="hidden rounded-xl bg-emerald-950/70 border border-emerald-500/60 px-4 py-3 text-sm text-emerald-200">
+          Teks refleksi berhasil disalin ke clipboard!
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-1">
+          <button type="button" id="btn-claim-cert" class="btn-gold">
+            Klaim Sertifikat Pemenang 🏆
+          </button>
+          <button type="button" id="btn-copy-reflection" class="btn-ghost">
+            📋 Salin Teks Refleksi
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 7: SERTIFIKAT PEMENANG -->
+    <section id="screen-certificate" class="screen">
+      <div class="mb-4">
+        <h2 class="font-panem text-xl sm:text-2xl font-bold text-amber-300">
+          Selamat! Misi Arena Statistika Selesai
+        </h2>
+        <p class="text-sm text-slate-300 mt-1">
+          Berikut sertifikat kelulusanmu. Kamu bisa langsung mencetak atau menyimpannya sebagai PDF.
+        </p>
+      </div>
+
+      <div id="certificate-print-area" class="certificate-frame mb-5">
+        <div class="text-3xl mb-1" aria-hidden="true">🔥🕊️🔥</div>
+        <div class="font-panem text-xl sm:text-2xl font-extrabold tracking-wider text-amber-900 uppercase">
+          Sertifikat Pemenang Arena
+        </div>
+        <div class="text-xs font-bold tracking-widest text-amber-800/80 uppercase mt-1 mb-4">
+          Panem High School Mathematics &amp; Statistics Arena
+        </div>
+
+        <p class="text-sm text-slate-700">Diberikan dengan bangga kepada Tribut:</p>
+        <div id="cert-name" class="certificate-name">Nama Tribut</div>
+        <div id="cert-class" class="text-sm sm:text-base font-semibold text-slate-700 mt-1 mb-3">
+          Kelas / Distrik: -
+        </div>
+
+        <p class="text-sm text-slate-700 max-w-2xl mx-auto leading-relaxed">
+          Telah menyelesaikan perjalanan tantangan Statistika SMA dan Final Try Out dengan perolehan
+          <strong id="cert-score" class="text-slate-900">0 Poin</strong>, serta berhak menyandang gelar:
+        </p>
+
+        <div id="cert-title" class="certificate-badge">ARENA SURVIVOR OF STATISTICS</div>
+
+        <p id="cert-mastered" class="text-xs sm:text-sm text-slate-600 mb-4"></p>
+
+        <div class="flex flex-wrap justify-between items-center gap-2 pt-4 mt-4 border-t border-amber-900/25 text-xs text-slate-700">
+          <div>Tanggal Penyelesaian: <strong id="cert-date">-</strong></div>
+          <div>Disahkan oleh: <strong>Head Gamemaker &amp; Tim Pengajar Matematika</strong></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <button type="button" id="btn-print-cert" class="btn-gold">
+          🖨️ Cetak / Simpan PDF Sertifikat
+        </button>
+        <button type="button" id="btn-restart-arena" class="btn-ghost">
+          🔄 Main Ulang dari Awal
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL 1: SPONSORSHIP REVIVAL (KETIKA HP HABIS / 0) -->
+  <div id="revival-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="revival-modal-title">
+    <div class="modal-card">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-2xl shrink-0">
+          🪂
+        </div>
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Energi Tribut Habis (0 HP)</span>
+          <h3 id="revival-modal-title" class="font-panem text-lg sm:text-xl font-bold text-amber-300">
+            Parasut Bantuan Sponsor — Mentor Haymitch
+          </h3>
+        </div>
+      </div>
+
+      <div class="dialogue-card mb-4">
+        <p class="text-sm text-slate-200 leading-relaxed">
+          &ldquo;Jangan menyerah dulu, <span id="revival-tribut-name" class="font-bold text-amber-300">Tribut</span>! Para sponsor di Capitol mengirimkan parasut pemulihan. Selesaikan <strong>1 soal pemanasan cepat</strong> di bawah ini untuk memulihkan <strong>2 Nyawa (❤️❤️)</strong> tanpa penalti skor, atau gunakan bantuan darurat mentor!&rdquo;
+        </p>
+      </div>
+
+      <div class="panel-card mb-4">
+        <div class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">
+          Tantangan Pemulihan Sponsor (A – E)
+        </div>
+        <div id="revival-question" class="text-sm sm:text-base text-slate-100 leading-relaxed mb-3"></div>
+        <div id="revival-options" class="space-y-2"></div>
+        <div id="revival-feedback" class="hidden mt-3 rounded-xl p-3 text-sm leading-relaxed"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" id="revival-penalty-btn" class="btn-ghost text-xs sm:text-sm">
+          🩺 Bantuan Darurat Mentor (+2 ❤️, Penalti -50 Poin)
+        </button>
+        <button type="button" id="revival-continue-btn" class="btn-gold hidden">
+          Kembali ke Arena ❤️❤️ ➡️
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: LIHAT ULANG MATERI SAAT TANTANGAN SEKTOR -->
+  <div id="material-review-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+    <div class="modal-card">
+      <div class="flex items-center justify-between gap-3 mb-3 pb-2.5 border-b border-slate-800">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Catatan Mentor (Progres Soal Tetap Aman)</span>
+          <h3 id="review-modal-title" class="font-panem text-base sm:text-lg font-bold text-slate-100">
+            Ringkasan Materi Sektor
+          </h3>
+        </div>
+        <button type="button" id="btn-close-review-top" class="btn-ghost text-xs py-1.5 px-3">
+          ✖ Tutup
+        </button>
+      </div>
+      <div id="review-modal-body" class="space-y-4 text-sm text-slate-200"></div>
+      <div class="mt-4 pt-3 border-t border-slate-800 flex justify-end">
+        <button type="button" id="btn-close-review-bottom" class="btn-gold text-sm">
+          Lanjutkan Mengerjakan Soal ➡️
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const gameState = {
+        name: "",
+        kelas: "",
+        charKey: "archer",
+        charTitle: "Archer of District 12",
+        hp: 3,
+        score: 0,
+        sectorIndex: 0,
+        challengeIndex: 0,
+        sectorSolvedCount: 0,
+        currentChallengeQuestion: null,
+        tryoutIndex: 0,
+        tryoutAnsweredCount: 0,
+        tryoutCorrect: 0,
+        currentTryoutQuestion: null,
+        revivalIndex: 0,
+        currentRevivalQuestion: null,
+        pendingAfterRevival: null,
+        secondsLeft: 900,
+        timerId: null
+      };
+
+      const CHARACTERS = {
+        archer: {
+          title: "Archer of District 12"
+        },
+        strategist: {
+          title: "Strategist of District 3"
+        }
+      };
+
+      const SECTOR_LABELS = [
+        "1. Cornucopia",
+        "2. Hutan Kabut",
+        "3. Tebing Mutan",
+        "4. Badai Petir",
+        "5. Final Try Out"
+      ];
+
+      const REVIVAL_QUESTIONS = [
+        {
+          prompt: "Diketahui data tunggal: 6, 8, 7, 9, 10. Berapakah nilai rata-rata (<span class='x-bar'>x</span>) dari kelima data tersebut?",
+          options: ["8", "7", "9", "7,5", "8,5"],
+          correct: 0,
+          explanation: "Jumlah data = 6 + 8 + 7 + 9 + 10 = 40. Rata-rata = 40 / 5 = 8."
+        },
+        {
+          prompt: "Pada interval kelas <strong>51 – 60</strong> dalam tabel distribusi frekuensi, berapakah nilai tepi bawah (<span class='math-var'>Tb</span>) dan titik tengah (<span class='math-var'>x</span><sub>i</sub>) kelas tersebut?",
+          options: [
+            "<span class='math-var'>Tb</span> = 50,5 dan <span class='math-var'>x</span><sub>i</sub> = 55,5",
+            "<span class='math-var'>Tb</span> = 51,5 dan <span class='math-var'>x</span><sub>i</sub> = 55,0",
+            "<span class='math-var'>Tb</span> = 50,5 dan <span class='math-var'>x</span><sub>i</sub> = 55,0",
+            "<span class='math-var'>Tb</span> = 50,0 dan <span class='math-var'>x</span><sub>i</sub> = 55,5",
+            "<span class='math-var'>Tb</span> = 51,0 dan <span class='math-var'>x</span><sub>i</sub> = 56,0"
+          ],
+          correct: 0,
+          explanation: "Tepi bawah = 51 &minus; 0,5 = 50,5. Titik tengah = &frac12;(51 + 60) = 55,5."
+        },
+        {
+          prompt: "Jika suatu data memiliki Ragam (<span class='math-var'>S</span><sup>2</sup>) = 16, berapakah nilai Simpangan Baku (<span class='math-var'>S</span>) dari data tersebut?",
+          options: ["4", "8", "2", "16", "256"],
+          correct: 0,
+          explanation: "Simpangan baku adalah akar kuadrat dari ragam: <span class='math-var'>S</span> = &radic;16 = 4."
+        },
+        {
+          prompt: "Diketahui data terurut: 4, 5, 7, 8, 9, 11, 13. Berapakah nilai Median (<span class='math-var'>Me</span>) dari data tersebut?",
+          options: ["8", "7", "9", "7,5", "8,5"],
+          correct: 0,
+          explanation: "Karena terdapat 7 data terurut, nilai tengah berada pada data ke-4, yaitu 8."
+        }
+      ];
+
+      const SECTORS = [
+        {
+          name: "Sektor 1: The Cornucopia & Gerbang Arena",
+          topic: "Penyajian Data & Distribusi Frekuensi Berkelompok",
+          arenaName: "The Cornucopia & Supply Gate",
+          arenaCaption: "Ilustrasi kubah Cornucopia, meja suplai logistik, dan jalur menuju Gerbang Arena. Jawaban benar menyalakan suar jalur suplai.",
+          mentorNote: "Di gerbang Cornucopia, ketelitian membaca batas kelas, tepi kelas, panjang kelas, dan titik tengah membuka akses ke meja suplai.",
+          subtopics: [
+            {
+              id: "s1-konsep",
+              label: "1. Unsur & Tabel Distribusi",
+              html: '<h3 class="font-bold text-amber-300 text-base">Unsur-Unsur Tabel Distribusi Frekuensi Berkelompok</h3>' +
+                '<p class="text-sm text-slate-200 leading-relaxed">Ketika data berukuran besar dikelompokkan ke dalam beberapa interval kelas, setiap kelas memiliki batas dan tepi yang berbeda. Memahami istilah-istilah ini adalah fondasi utama membaca tabel distribusi, histogram, maupun ogive.</p>' +
+                '<div class="formula-box">' +
+                '&bull; <strong>Batas Bawah (<span class="math-var">Bb</span>) &amp; Batas Atas (<span class="math-var">Ba</span>):</strong> Angka terkecil dan terbesar yang tertulis pada tiap interval kelas.<br>' +
+                '&bull; <strong>Tepi Bawah (<span class="math-var">Tb</span>) = <span class="math-var">Bb</span> &minus; 0,5</strong> &nbsp;&nbsp;|&nbsp;&nbsp; <strong>Tepi Atas (<span class="math-var">Ta</span>) = <span class="math-var">Ba</span> + 0,5</strong>.<br>' +
+                '&bull; <strong>Panjang Kelas (<span class="math-var">p</span>) = <span class="math-var">Ta</span> &minus; <span class="math-var">Tb</span></strong> = Selisih dua batas bawah berurutan.<br>' +
+                '&bull; <strong>Titik Tengah (<span class="math-var">x</span><sub>i</sub>) = &frac12; &times; (<span class="math-var">Bb</span> + <span class="math-var">Ba</span>)</strong>.<br>' +
+                '&bull; <strong>Frekuensi Kumulatif Kurang Dari (<span class="math-var">f</span><sub>kk</sub>):</strong> Jumlah frekuensi dari kelas pertama sampai kelas tersebut.' +
+                '</div>' +
+                '<table class="stat-table"><thead><tr><th>Interval Nilai</th><th>Frekuensi (<span class="math-var">f</span>)</th><th>Tepi Bawah (<span class="math-var">Tb</span>)</th><th>Tepi Atas (<span class="math-var">Ta</span>)</th><th>Titik Tengah (<span class="math-var">x</span><sub>i</sub>)</th><th><span class="math-var">f</span><sub>kk</sub></th></tr></thead>' +
+                '<tbody><tr><td>51 &ndash; 60</td><td>4</td><td>50,5</td><td>60,5</td><td>55,5</td><td>4</td></tr>' +
+                '<tr><td>61 &ndash; 70</td><td>8</td><td>60,5</td><td>70,5</td><td>65,5</td><td>12</td></tr>' +
+                '<tr><td>71 &ndash; 80</td><td>12</td><td>70,5</td><td>80,5</td><td>75,5</td><td>24</td></tr></tbody></table>'
+            },
+            {
+              id: "s1-contoh",
+              label: "2. Contoh Soal & Histogram",
+              html: '<h3 class="font-bold text-amber-300 text-base">Contoh Penyelesaian &amp; Membaca Histogram</h3>' +
+                '<p class="text-sm text-slate-200 leading-relaxed">Dalam <strong>histogram</strong>, sumbu mendatar memuat <strong>tepi kelas</strong> (batas antarbatang saling berimpit), sedangkan sumbu tegak memuat <strong>frekuensi</strong>.</p>' +
+                '<div class="example-box">' +
+                '<div class="font-bold text-sky-300 mb-1">Contoh Terstruktur (Langkah demi Langkah)</div>' +
+                'Diketahui data berat badan (kg): kelas <strong>40&ndash;44</strong> (<span class="math-var">f</span> = 5), <strong>45&ndash;49</strong> (<span class="math-var">f</span> = 9), dan <strong>50&ndash;54</strong> (<span class="math-var">f</span> = 6). Total data <span class="math-var">n</span> = 20.<br>' +
+                '<strong>Langkah 1 (Tepi Bawah kelas 45&ndash;49):</strong> <span class="math-var">Tb</span> = 45 &minus; 0,5 = <strong>44,5</strong>.<br>' +
+                '<strong>Langkah 2 (Panjang kelas <span class="math-var">p</span>):</strong> <span class="math-var">p</span> = 49,5 &minus; 44,5 = <strong>5</strong>.<br>' +
+                '<strong>Langkah 3 (Titik tengah kelas 50&ndash;54):</strong> <span class="math-var">x</span><sub>3</sub> = &frac12; &times; (50 + 54) = <strong>52</strong>.<br>' +
+                '<strong>Langkah 4 (Persentase data &lt; 49,5 kg):</strong> Nilai &lt; 49,5 mencakup kelas 40&ndash;44 dan 45&ndash;49 &rarr; <span class="math-var">f</span> = 5 + 9 = 14. Persentasenya = (14 / 20) &times; 100% = <strong>70%</strong>.' +
+                '</div>'
+            },
+            {
+              id: "s1-tips",
+              label: "3. Tips & Jebakan Umum",
+              html: '<h3 class="font-bold text-amber-300 text-base">Tips &amp; Jebakan Umum Penyajian Data</h3>' +
+                '<div class="pitfall-box">' +
+                '<div class="font-bold text-amber-300 mb-1">💡 Jebakan Panjang Kelas</div>' +
+                'Panjang kelas dari interval <strong>45 &ndash; 49</strong> bukan 49 &minus; 45 = 4, karena angka 45 dan 49 keduanya ikut terhitung (45, 46, 47, 48, 49). Selalu gunakan selisih tepi kelas (49,5 &minus; 44,5 = 5) atau selisih dua batas bawah berurutan (45 &minus; 40 = 5).' +
+                '</div>'
+            }
+          ],
+          enemyIcon: "📯",
+          enemyTitle: "Pengawas Gerbang Cornucopia (Tantangan Taktis)",
+          enemySpeech: "Aktifkan penanda jalur suplai di depan Cornucopia dengan menjawab soal distribusi frekuensi berikut!",
+          questions: [
+            {
+              prompt: 'Perhatikan tabel distribusi frekuensi berikut:<table class="stat-table"><thead><tr><th>Berat Badan (kg)</th><th>Frekuensi (<span class="math-var">f</span>)</th></tr></thead><tbody><tr><td>40 &ndash; 44</td><td>5</td></tr><tr><td>45 &ndash; 49</td><td>9</td></tr><tr><td>50 &ndash; 54</td><td>6</td></tr></tbody></table>Berapakah tepi bawah (<span class="math-var">Tb</span>) dan panjang kelas (<span class="math-var">p</span>) untuk interval kelas kedua (45 &ndash; 49)?',
+              options: [
+                "<span class='math-var'>Tb</span> = 44,5 dan <span class='math-var'>p</span> = 5",
+                "<span class='math-var'>Tb</span> = 45,5 dan <span class='math-var'>p</span> = 4",
+                "<span class='math-var'>Tb</span> = 44,5 dan <span class='math-var'>p</span> = 4",
+                "<span class='math-var'>Tb</span> = 45,0 dan <span class='math-var'>p</span> = 5",
+                "<span class='math-var'>Tb</span> = 44,0 dan <span class='math-var'>p</span> = 6"
+              ],
+              correct: 0,
+              explanation: "Tepi bawah kelas 45 &ndash; 49 adalah 45 &minus; 0,5 = 44,5. Panjang kelas <span class='math-var'>p</span> = 49,5 &minus; 44,5 = 5."
+            },
+            {
+              prompt: 'Mengacu pada tabel berat badan yang sama (total frekuensi 20 siswa: 40&ndash;44 ada 5, 45&ndash;49 ada 9, 50&ndash;54 ada 6), berapakah titik tengah (<span class="math-var">x</span><sub>i</sub>) kelas ketiga dan persentase siswa yang beratnya kurang dari 49,5 kg?',
+              options: [
+                "<span class='math-var'>x</span><sub>i</sub> = 52 dan 70%",
+                "<span class='math-var'>x</span><sub>i</sub> = 52,5 dan 60%",
+                "<span class='math-var'>x</span><sub>i</sub> = 52 dan 45%",
+                "<span class='math-var'>x</span><sub>i</sub> = 51,5 dan 70%",
+                "<span class='math-var'>x</span><sub>i</sub> = 52,5 dan 75%"
+              ],
+              correct: 0,
+              explanation: "Titik tengah kelas 50&ndash;54 adalah (50 + 54)/2 = 52. Banyak data &lt; 49,5 kg adalah 5 + 9 = 14 dari 20 data, yaitu (14/20) &times; 100% = 70%."
+            }
+          ]
+        },
+        {
+          name: "Sektor 2: The Dense Jungle & Fog Zone",
+          topic: "Ukuran Pemusatan Data Berkelompok",
+          arenaName: "The Dense Jungle & Fog Zone",
+          arenaCaption: "Ilustrasi kanopi hutan lebat dan lapisan kabut yang berangsur menyingkap jalur aman setiap kali kamu menjawab dengan benar.",
+          mentorNote: "Kabut menyelimuti jalur hutan. Gunakan rumus Mean, Median, dan Modus data berkelompok secara runtut untuk membuka jalur aman.",
+          subtopics: [
+            {
+              id: "s2-mean-me-mo",
+              label: "1. Rumus Mean, Median & Modus",
+              html: '<h3 class="font-bold text-amber-300 text-base">Ukuran Pemusatan Data Berkelompok (Mean, Median, Modus)</h3>' +
+                '<p class="text-sm text-slate-200 leading-relaxed">Ukuran pemusatan menggambarkan pusat sebaran data. Pada data berkelompok digunakan titik tengah (untuk rata-rata) dan interpolasi linear pada kelas tertentu (untuk median dan modus).</p>' +
+                '<div class="formula-box">' +
+                '&bull; <strong>Mean (<span class="x-bar">x</span>)</strong> = <span class="frac"><span>&Sigma;(<span class="math-var">f</span><sub>i</sub> &middot; <span class="math-var">x</span><sub>i</sub>)</span><span>&Sigma;<span class="math-var">f</span><sub>i</sub></span></span><br><br>' +
+                '&bull; <strong>Median (<span class="math-var">Me</span>)</strong> = <span class="math-var">Tb</span> + <span class="frac"><span>&frac12;<span class="math-var">n</span> &minus; <span class="math-var">f</span><sub>k</sub></span><span><span class="math-var">f</span><sub>Me</sub></span></span> &times; <span class="math-var">p</span><br><br>' +
+                '&bull; <strong>Modus (<span class="math-var">Mo</span>)</strong> = <span class="math-var">Tb</span> + <span class="frac"><span><span class="math-var">d</span><sub>1</sub></span><span><span class="math-var">d</span><sub>1</sub> + <span class="math-var">d</span><sub>2</sub></span></span> &times; <span class="math-var">p</span>' +
+                '</div>'
+            },
+            {
+              id: "s2-contoh",
+              label: "2. Contoh Hitung Lengkap",
+              html: '<h3 class="font-bold text-amber-300 text-base">Contoh Perhitungan Lengkap Data Berkelompok</h3>' +
+                '<table class="stat-table"><thead><tr><th>Interval Nilai</th><th>Frekuensi (<span class="math-var">f</span>)</th><th>Titik Tengah (<span class="math-var">x</span><sub>i</sub>)</th><th><span class="math-var">f</span><sub>i</sub> &middot; <span class="math-var">x</span><sub>i</sub></th><th>Frekuensi Kumulatif</th></tr></thead>' +
+                '<tbody><tr><td>61 &ndash; 65</td><td>4</td><td>63</td><td>252</td><td>4</td></tr>' +
+                '<tr><td>66 &ndash; 70</td><td>10</td><td>68</td><td>680</td><td>14</td></tr>' +
+                '<tr><td>71 &ndash; 75</td><td>6</td><td>73</td><td>438</td><td>20</td></tr></tbody></table>' +
+                '<div class="example-box">' +
+                '<div class="font-bold text-sky-300 mb-1">Langkah Perhitungan dari Tabel di Atas (<span class="math-var">n</span> = 20)</div>' +
+                '&bull; <strong>Mean:</strong> <span class="x-bar">x</span> = (252 + 680 + 438) / 20 = 1.370 / 20 = <strong>68,5</strong>.<br>' +
+                '&bull; <strong>Modus:</strong> Kelas <strong>66&ndash;70</strong> (<span class="math-var">f</span> = 10) &rarr; <span class="math-var">Tb</span> = 65,5; <span class="math-var">d</span><sub>1</sub> = 6; <span class="math-var">d</span><sub>2</sub> = 4; <span class="math-var">p</span> = 5 &rarr; <span class="math-var">Mo</span> = 65,5 + (6/10)&times;5 = <strong>68,5</strong>.<br>' +
+                '&bull; <strong>Median:</strong> Data ke-10 di kelas <strong>66&ndash;70</strong> &rarr; <span class="math-var">Me</span> = 65,5 + ((10 &minus; 4)/10)&times;5 = <strong>68,5</strong>.' +
+                '</div>'
+            },
+            {
+              id: "s2-tips",
+              label: "3. Tips & Jebakan Umum",
+              html: '<h3 class="font-bold text-amber-300 text-base">Tips &amp; Jebakan Umum Pemusatan Data</h3>' +
+                '<div class="pitfall-box">' +
+                '<div class="font-bold text-amber-300 mb-1">⚠️ Hati-Hati dengan <span class="math-var">d</span><sub>1</sub>, <span class="math-var">d</span><sub>2</sub>, dan <span class="math-var">f</span><sub>k</sub></div>' +
+                '&bull; <span class="math-var">d</span><sub>1</sub> dan <span class="math-var">d</span><sub>2</sub> adalah <em>selisih</em> frekuensi kelas modus dengan tetangganya, bukan frekuensi kelas tetangga itu sendiri.<br>' +
+                '&bull; <span class="math-var">f</span><sub>k</sub> pada median adalah jumlah seluruh frekuensi <em>sebelum</em> kelas median.' +
+                '</div>'
+            }
+          ],
+          enemyIcon: "🌿",
+          enemyTitle: "Pemandu Jalur Hutan Kabut (Tantangan Navigasi)",
+          enemySpeech: "Singkap kabut di jalur hutan dengan menghitung Modus dan Median data berkelompok secara tepat!",
+          questions: [
+            {
+              prompt: 'Perhatikan tabel distribusi nilai berikut:<table class="stat-table"><thead><tr><th>Interval Nilai</th><th>Frekuensi (<span class="math-var">f</span>)</th></tr></thead><tbody><tr><td>61 &ndash; 65</td><td>4</td></tr><tr><td>66 &ndash; 70</td><td>10</td></tr><tr><td>71 &ndash; 75</td><td>6</td></tr></tbody></table>Berapakah nilai Modus (<span class="math-var">Mo</span>) dari data tersebut?',
+              options: ["68,5", "68,0", "67,5", "69,0", "69,5"],
+              correct: 0,
+              explanation: "Frekuensi tertinggi ada di kelas 66&ndash;70 (<span class='math-var'>f</span> = 10). <span class='math-var'>Tb</span> = 65,5; <span class='math-var'>p</span> = 5; <span class='math-var'>d</span><sub>1</sub> = 10 &minus; 4 = 6; <span class='math-var'>d</span><sub>2</sub> = 10 &minus; 6 = 4. Jadi <span class='math-var'>Mo</span> = 65,5 + (6/(6+4)) &times; 5 = 65,5 + 3 = 68,5."
+            },
+            {
+              prompt: 'Dari tabel yang sama (total frekuensi <span class="math-var">n</span> = 20), berapakah nilai Median (<span class="math-var">Me</span>) dari data tersebut?',
+              options: ["68,5", "68,0", "67,5", "69,5", "70,0"],
+              correct: 0,
+              explanation: "Letak median adalah data ke-(&frac12; &times; 20) = data ke-10, berada pada kelas 66&ndash;70. Dengan <span class='math-var'>Tb</span> = 65,5, <span class='math-var'>f</span><sub>k</sub> = 4, <span class='math-var'>f</span><sub>Me</sub> = 10, dan <span class='math-var'>p</span> = 5: <span class='math-var'>Me</span> = 65,5 + ((10 &minus; 4)/10) &times; 5 = 68,5."
+            }
+          ]
+        },
+        {
+          name: "Sektor 3: The Rocky Cliff & Training Tower",
+          topic: "Ukuran Letak Data (Kuartil, Desil, Persentil)",
+          arenaName: "The Rocky Cliff & Training Tower",
+          arenaCaption: "Ilustrasi tebing berundak dan menara latihan Panem. Tribut melangkah naik dari pijakan dasar menuju puncak menara.",
+          mentorNote: "Setiap undakan tebing menandai posisi letak data. Ingat pembagi letaknya: 4 untuk Kuartil, 10 untuk Desil, dan 100 untuk Persentil.",
+          subtopics: [
+            {
+              id: "s3-rumus-letak",
+              label: "1. Kuartil, Desil & Persentil",
+              html: '<h3 class="font-bold text-amber-300 text-base">Ukuran Letak Data Berkelompok: Kuartil, Desil, dan Persentil</h3>' +
+                '<p class="text-sm text-slate-200 leading-relaxed">Kuartil membagi data terurut menjadi 4 bagian (<span class="math-var">Q</span><sub>1</sub>, <span class="math-var">Q</span><sub>2</sub>, <span class="math-var">Q</span><sub>3</sub>), Desil membagi menjadi 10 bagian (<span class="math-var">D</span><sub>1</sub>..D<sub>9</sub>), dan Persentil membagi menjadi 100 bagian (<span class="math-var">P</span><sub>1</sub>..P<sub>99</sub>).</p>' +
+                '<div class="formula-box">' +
+                '&bull; <strong>Kuartil ke-<span class="math-var">i</span> (<span class="math-var">Q</span><sub>i</sub>)</strong> = <span class="math-var">Tb</span> + <span class="frac"><span>(<span class="math-var">i</span>/4)&middot;<span class="math-var">n</span> &minus; <span class="math-var">f</span><sub>k</sub></span><span><span class="math-var">f</span><sub>Qi</sub></span></span> &times; <span class="math-var">p</span><br><br>' +
+                '&bull; <strong>Desil ke-<span class="math-var">i</span> (<span class="math-var">D</span><sub>i</sub>)</strong> = <span class="math-var">Tb</span> + <span class="frac"><span>(<span class="math-var">i</span>/10)&middot;<span class="math-var">n</span> &minus; <span class="math-var">f</span><sub>k</sub></span><span><span class="math-var">f</span><sub>Di</sub></span></span> &times; <span class="math-var">p</span><br><br>' +
+                '&bull; <strong>Persentil ke-<span class="math-var">i</span> (<span class="math-var">P</span><sub>i</sub>)</strong> = <span class="math-var">Tb</span> + <span class="frac"><span>(<span class="math-var">i</span>/100)&middot;<span class="math-var">n</span> &minus; <span class="math-var">f</span><sub>k</sub></span><span><span class="math-var">f</span><sub>Pi</sub></span></span> &times; <span class="math-var">p</span>' +
+                '</div>'
+            },
+            {
+              id: "s3-contoh",
+              label: "2. Contoh Q₁ & D₇",
+              html: '<h3 class="font-bold text-amber-300 text-base">Contoh Menentukan Kuartil Bawah (<span class="math-var">Q</span><sub>1</sub>) dan Desil ke-7 (<span class="math-var">D</span><sub>7</sub>)</h3>' +
+                '<table class="stat-table"><thead><tr><th>Berat (gram)</th><th>Frekuensi (<span class="math-var">f</span>)</th><th>Frekuensi Kumulatif (<span class="math-var">f</span><sub>kk</sub>)</th></tr></thead>' +
+                '<tbody><tr><td>21 &ndash; 30</td><td>6</td><td>6</td></tr>' +
+                '<tr><td>31 &ndash; 40</td><td>10</td><td>16</td></tr>' +
+                '<tr><td>41 &ndash; 50</td><td>14</td><td>30</td></tr>' +
+                '<tr><td>51 &ndash; 60</td><td>10</td><td>40</td></tr></tbody></table>' +
+                '<div class="example-box">' +
+                '1. <strong>Mencari <span class="math-var">Q</span><sub>1</sub>:</strong> Letak = (1/4)&times;40 = data ke-10 (kelas 31&ndash;40). <span class="math-var">Q</span><sub>1</sub> = 30,5 + ((10 &minus; 6)/10)&times;10 = <strong>34,5</strong>.<br>' +
+                '2. <strong>Mencari <span class="math-var">D</span><sub>7</sub>:</strong> Letak = (7/10)&times;40 = data ke-28 (kelas 41&ndash;50). <span class="math-var">D</span><sub>7</sub> = 40,5 + ((28 &minus; 16)/14)&times;10 &approx; <strong>49,07</strong>.' +
+                '</div>'
+            },
+            {
+              id: "s3-tips",
+              label: "3. Tips & Jebakan Umum",
+              html: '<h3 class="font-bold text-amber-300 text-base">Tips &amp; Kesetaraan Ukuran Letak</h3>' +
+                '<div class="pitfall-box">' +
+                '<div class="font-bold text-amber-300 mb-1">💡 Kesetaraan Penting</div>' +
+                '<span class="math-var">Q</span><sub>2</sub> = <span class="math-var">D</span><sub>5</sub> = <span class="math-var">P</span><sub>50</sub> = <span class="math-var">Me</span>. Sementara 20% skor tertinggi setara dengan batas Persentil ke-80 (<span class="math-var">P</span><sub>80</sub>) atau Desil ke-8 (<span class="math-var">D</span><sub>8</sub>).' +
+                '</div>'
+            }
+          ],
+          enemyIcon: "🧗",
+          enemyTitle: "Instruktur Menara Tebing (Tantangan Ketinggian)",
+          enemySpeech: "Naiki pijakan tebing dan menara latihan dengan menentukan nilai Kuartil dan Desil secara akurat!",
+          questions: [
+            {
+              prompt: 'Diberikan data berat sampel (dalam gram) untuk <span class="math-var">n</span> = 40 data:<table class="stat-table"><thead><tr><th>Berat (gram)</th><th>Frekuensi (<span class="math-var">f</span>)</th></tr></thead><tbody><tr><td>21 &ndash; 30</td><td>6</td></tr><tr><td>31 &ndash; 40</td><td>10</td></tr><tr><td>41 &ndash; 50</td><td>14</td></tr><tr><td>51 &ndash; 60</td><td>10</td></tr></tbody></table>Berapakah nilai Kuartil Bawah (<span class="math-var">Q</span><sub>1</sub>)?',
+              options: ["34,5", "35,5", "33,5", "36,0", "32,5"],
+              correct: 0,
+              explanation: "Letak <span class='math-var'>Q</span><sub>1</sub> = &frac14; &times; 40 = data ke-10 (pada kelas 31&ndash;40). <span class='math-var'>Tb</span> = 30,5; <span class='math-var'>f</span><sub>k</sub> = 6; <span class='math-var'>f</span><sub>Q1</sub> = 10; <span class='math-var'>p</span> = 10. <span class='math-var'>Q</span><sub>1</sub> = 30,5 + ((10 &minus; 6)/10) &times; 10 = 30,5 + 4 = 34,5."
+            },
+            {
+              prompt: 'Dari tabel 40 data tersebut, berapakah nilai Desil ke-7 (<span class="math-var">D</span><sub>7</sub>)?',
+              options: ["49,07", "48,50", "47,64", "50,10", "46,50"],
+              correct: 0,
+              explanation: "Letak <span class='math-var'>D</span><sub>7</sub> = (7/10) &times; 40 = data ke-28 (pada kelas 41&ndash;50). <span class='math-var'>Tb</span> = 40,5; <span class='math-var'>f</span><sub>k</sub> = 6 + 10 = 16; <span class='math-var'>f</span><sub>D7</sub> = 14; <span class='math-var'>p</span> = 10. <span class='math-var'>D</span><sub>7</sub> = 40,5 + ((28 &minus; 16)/14) &times; 10 &approx; 40,5 + 8,57 = 49,07."
+            }
+          ]
+        },
+        {
+          name: "Sektor 4: The Lightning Storm Arena",
+          topic: "Ukuran Penyebaran Data",
+          arenaName: "The Lightning Storm Arena",
+          arenaCaption: "Ilustrasi arena terbuka saat badai petir dengan kubah perisai energi yang menguat seiring jawaban statistika yang tepat.",
+          mentorNote: "Di arena badai petir, memahami sebaran data membantu membaca kestabilan. Ragam (S²) adalah kuadrat dari Simpangan Baku (S).",
+          subtopics: [
+            {
+              id: "s4-rumus-sebar",
+              label: "1. Jangkauan, SR, Ragam & S",
+              html: '<h3 class="font-bold text-amber-300 text-base">Ukuran Penyebaran Data: Jangkauan, Simpangan, Ragam &amp; Simpangan Baku</h3>' +
+                '<div class="formula-box">' +
+                '&bull; <strong>Jangkauan (<span class="math-var">R</span>)</strong> = <span class="math-var">X</span><sub>maks</sub> &minus; <span class="math-var">X</span><sub>min</sub><br>' +
+                '&bull; <strong>Simpangan Kuartil (<span class="math-var">Q</span><sub>d</sub>)</strong> = &frac12; &times; (<span class="math-var">Q</span><sub>3</sub> &minus; <span class="math-var">Q</span><sub>1</sub>)<br>' +
+                '&bull; <strong>Simpangan Rata-rata (<span class="math-var">SR</span>)</strong> = <span class="frac"><span>&Sigma; <span class="math-var">f</span><sub>i</sub> &middot; |<span class="math-var">x</span><sub>i</sub> &minus; <span class="x-bar">x</span>|</span><span>&Sigma;<span class="math-var">f</span><sub>i</sub></span></span><br>' +
+                '&bull; <strong>Ragam / Varians (<span class="math-var">S</span><sup>2</sup>)</strong> = <span class="frac"><span>&Sigma; <span class="math-var">f</span><sub>i</sub> &middot; (<span class="math-var">x</span><sub>i</sub> &minus; <span class="x-bar">x</span>)<sup>2</sup></span><span>&Sigma;<span class="math-var">f</span><sub>i</sub></span></span><br>' +
+                '&bull; <strong>Simpangan Baku (<span class="math-var">S</span>)</strong> = &radic;<span class="math-var">S</span><sup>2</sup>' +
+                '</div>'
+            },
+            {
+              id: "s4-contoh-transformasi",
+              label: "2. Contoh Hitung & Transformasi",
+              html: '<h3 class="font-bold text-amber-300 text-base">Contoh Perhitungan Ragam &amp; Perubahan Skala Data</h3>' +
+                '<div class="example-box">' +
+                '<div class="font-bold text-sky-300 mb-1">Contoh 1: Ragam Data Tunggal (4, 6, 8, 8, 9)</div>' +
+                '1. Rata-rata: <span class="x-bar">x</span> = 35 / 5 = <strong>7</strong>.<br>' +
+                '2. Jumlah kuadrat selisih: (4&minus;7)<sup>2</sup> + (6&minus;7)<sup>2</sup> + (8&minus;7)<sup>2</sup> + (8&minus;7)<sup>2</sup> + (9&minus;7)<sup>2</sup> = 9 + 1 + 1 + 1 + 4 = 16.<br>' +
+                '3. Ragam <strong><span class="math-var">S</span><sup>2</sup> = 16 / 5 = 3,2</strong>.<br><br>' +
+                '<div class="font-bold text-sky-300 mb-1">Contoh 2: Transformasi Linear (<span class="math-var">S</span><sup>2</sup> = 12,25; dikali 2 ditambah 5)</div>' +
+                'Simpangan baku awal <span class="math-var">S</span> = &radic;12,25 = 3,5. Penjumlahan (+5) tidak mengubah sebaran, sehingga <strong><span class="math-var">S</span><sub>baru</sub> = 2 &times; 3,5 = 7,0</strong>.' +
+                '</div>'
+            },
+            {
+              id: "s4-tips",
+              label: "3. Tips & Jebakan Umum",
+              html: '<h3 class="font-bold text-amber-300 text-base">Tips Transformasi Data (<span class="math-var">ax</span> + <span class="math-var">b</span>)</h3>' +
+                '<div class="pitfall-box">' +
+                '<div class="font-bold text-amber-300 mb-1">⚠️ Jangan Terbalik antara <span class="math-var">S</span><sup>2</sup> dan <span class="math-var">S</span></div>' +
+                'Jika setiap data dikali <span class="math-var">a</span> lalu ditambah <span class="math-var">b</span>: Simpangan Baku baru = |<span class="math-var">a</span>| &times; <span class="math-var">S</span><sub>lama</sub>, sedangkan Ragam baru = <span class="math-var">a</span><sup>2</sup> &times; <span class="math-var">S</span><sup>2</sup><sub>lama</sub>.' +
+                '</div>'
+            }
+          ],
+          enemyIcon: "🛡️",
+          enemyTitle: "Operator Perisai Badai (Tantangan Stabilitas)",
+          enemySpeech: "Perkuat kubah pelindung di tengah badai petir dengan menghitung Ragam dan Simpangan Baku!",
+          questions: [
+            {
+              prompt: 'Diketahui data tunggal: 4, 6, 8, 8, 9. Berapakah nilai Ragam (<span class="math-var">S</span><sup>2</sup>) dari data tersebut?',
+              options: ["3,2", "2,8", "4,0", "1,6", "3,6"],
+              correct: 0,
+              explanation: "Rata-rata <span class='x-bar'>x</span> = (4 + 6 + 8 + 8 + 9)/5 = 35/5 = 7. <span class='math-var'>S</span><sup>2</sup> = [(4&minus;7)<sup>2</sup> + (6&minus;7)<sup>2</sup> + (8&minus;7)<sup>2</sup> + (8&minus;7)<sup>2</sup> + (9&minus;7)<sup>2</sup>]/5 = (9 + 1 + 1 + 1 + 4)/5 = 16/5 = 3,2."
+            },
+            {
+              prompt: 'Suatu kumpulan data memiliki Ragam (<span class="math-var">S</span><sup>2</sup>) = 12,25. Jika setiap nilai data dikalikan 2 lalu ditambah 5, berapakah Simpangan Baku (<span class="math-var">S</span>) yang baru?',
+              options: ["7,0", "12,0", "3,5", "24,5", "8,5"],
+              correct: 0,
+              explanation: "Simpangan baku awal <span class='math-var'>S</span> = &radic;12,25 = 3,5. Penjumlahan/pengurangan tidak mengubah penyebaran, sedangkan perkalian dengan <span class='math-var'>k</span> = 2 mengalikannya: <span class='math-var'>S</span><sub>baru</sub> = 2 &times; 3,5 = 7,0."
+            }
+          ]
+        }
+      ];
+
+      const TRYOUT_QUESTIONS = [
+        {
+          prompt: "1. Pada data berkelompok dengan interval kelas 30&ndash;36, 37&ndash;43, dan 44&ndash;50, berapakah tepi atas kelas kedua dan panjang kelasnya?",
+          options: ["43,5 dan 7", "43,5 dan 6", "44,5 dan 7", "42,5 dan 6", "43,0 dan 7"],
+          correct: 0,
+          explanation: "Tepi atas kelas 37&ndash;43 adalah 43 + 0,5 = 43,5. Panjang kelas <span class='math-var'>p</span> = 43,5 &minus; 36,5 = 7."
+        },
+        {
+          prompt: "2. Rata-rata nilai ulangan 18 siswa adalah 75. Setelah 2 siswa mengikuti ulangan susulan, rata-rata 20 siswa menjadi 76. Berapakah rata-rata nilai 2 siswa susulan tersebut?",
+          options: ["85", "82", "80", "84", "86"],
+          correct: 0,
+          explanation: "Jumlah nilai 20 siswa = 20 &times; 76 = 1.520. Jumlah nilai 18 siswa = 18 &times; 75 = 1.350. Selisihnya 170, sehingga rata-rata 2 siswa = 170 / 2 = 85."
+        },
+        {
+          prompt: '3. Perhatikan tabel distribusi frekuensi berikut:<table class="stat-table"><thead><tr><th>Interval Nilai</th><th>Frekuensi (<span class="math-var">f</span>)</th></tr></thead><tbody><tr><td>50 &ndash; 54</td><td>3</td></tr><tr><td>55 &ndash; 59</td><td>7</td></tr><tr><td>60 &ndash; 64</td><td>10</td></tr></tbody></table>Berapakah rata-rata (Mean) dari data tersebut?',
+          options: ["58,75", "57,50", "59,25", "58,00", "59,50"],
+          correct: 0,
+          explanation: "Titik tengah <span class='math-var'>x</span><sub>i</sub> berturut-turut 52, 57, 62. &Sigma;(<span class='math-var'>f</span><sub>i</sub>&middot;<span class='math-var'>x</span><sub>i</sub>) = 3(52) + 7(57) + 10(62) = 156 + 399 + 620 = 1.175. Mean = 1.175 / 20 = 58,75."
+        },
+        {
+          prompt: "4. Kelas modus suatu tabel distribusi terletak pada interval 71&ndash;80 dengan frekuensi 16. Jika frekuensi kelas sebelumnya 10 dan kelas sesudahnya 12, berapakah nilai Modusnya?",
+          options: ["76,5", "75,5", "77,0", "74,5", "78,0"],
+          correct: 0,
+          explanation: "<span class='math-var'>Tb</span> = 70,5; <span class='math-var'>p</span> = 10; <span class='math-var'>d</span><sub>1</sub> = 16 &minus; 10 = 6; <span class='math-var'>d</span><sub>2</sub> = 16 &minus; 12 = 4. <span class='math-var'>Mo</span> = 70,5 + (6 / (6 + 4)) &times; 10 = 70,5 + 6 = 76,5."
+        },
+        {
+          prompt: "5. Diketahui data tunggal terurut: 10, 12, 14, 15, 15, 16, 18, 20. Berapakah nilai Kuartil Atas (<span class='math-var'>Q</span><sub>3</sub>) dari data tersebut?",
+          options: ["17", "16,5", "18", "17,5", "16"],
+          correct: 0,
+          explanation: "Untuk <span class='math-var'>n</span> = 8 data, paruh atas adalah 15, 16, 18, 20. Median dari paruh atas tersebut (<span class='math-var'>Q</span><sub>3</sub>) adalah (16 + 18)/2 = 17."
+        },
+        {
+          prompt: "6. Jumlah seluruh frekuensi suatu tabel adalah 60. Kelas median berada pada interval 41&ndash;45 dengan frekuensi 15 dan frekuensi kumulatif sebelum kelas median adalah 24. Berapakah nilai Mediannya?",
+          options: ["42,5", "43,0", "42,0", "43,5", "41,5"],
+          correct: 0,
+          explanation: "Letak median = &frac12; &times; 60 = 30. <span class='math-var'>Tb</span> = 40,5; <span class='math-var'>f</span><sub>k</sub> = 24; <span class='math-var'>f</span><sub>Me</sub> = 15; <span class='math-var'>p</span> = 5. <span class='math-var'>Me</span> = 40,5 + ((30 &minus; 24)/15) &times; 5 = 40,5 + 2 = 42,5."
+        },
+        {
+          prompt: "7. Untuk <span class='math-var'>n</span> = 50 data, kelas Desil ke-4 (<span class='math-var'>D</span><sub>4</sub>) berada pada interval 61&ndash;70 dengan frekuensi 12 dan frekuensi kumulatif sebelum kelas <span class='math-var'>D</span><sub>4</sub> adalah 14. Berapakah nilai <span class='math-var'>D</span><sub>4</sub>?",
+          options: ["65,5", "64,5", "66,0", "65,0", "67,5"],
+          correct: 0,
+          explanation: "Letak <span class='math-var'>D</span><sub>4</sub> = (4/10) &times; 50 = 20. <span class='math-var'>Tb</span> = 60,5; <span class='math-var'>f</span><sub>k</sub> = 14; <span class='math-var'>f</span><sub>D4</sub> = 12; <span class='math-var'>p</span> = 10. <span class='math-var'>D</span><sub>4</sub> = 60,5 + ((20 &minus; 14)/12) &times; 10 = 60,5 + 5 = 65,5."
+        },
+        {
+          prompt: "8. Suatu seleksi menetapkan batas lolos bagi 20% peserta dengan skor tertinggi. Ukuran letak data yang sesuai untuk menentukan ambang batas tersebut adalah...",
+          options: [
+            "Persentil ke-80 (<span class='math-var'>P</span><sub>80</sub>)",
+            "Persentil ke-20 (<span class='math-var'>P</span><sub>20</sub>)",
+            "Desil ke-2 (<span class='math-var'>D</span><sub>2</sub>)",
+            "Kuartil ke-1 (<span class='math-var'>Q</span><sub>1</sub>)",
+            "Persentil ke-50 (<span class='math-var'>P</span><sub>50</sub>)"
+          ],
+          correct: 0,
+          explanation: "20% skor tertinggi berarti berada di atas 80% peserta lainnya, sehingga batasnya terletak pada Persentil ke-80 (<span class='math-var'>P</span><sub>80</sub>)."
+        },
+        {
+          prompt: "9. Berapakah Simpangan Rata-rata (<span class='math-var'>SR</span>) dari data tunggal: 3, 5, 7, 9, 11?",
+          options: ["2,4", "2,0", "3,0", "1,8", "2,8"],
+          correct: 0,
+          explanation: "Rata-rata <span class='x-bar'>x</span> = (3 + 5 + 7 + 9 + 11)/5 = 35/5 = 7. <span class='math-var'>SR</span> = (|3&minus;7| + |5&minus;7| + |7&minus;7| + |9&minus;7| + |11&minus;7|)/5 = (4 + 2 + 0 + 2 + 4)/5 = 12/5 = 2,4."
+        },
+        {
+          prompt: "10. Berapakah Simpangan Baku (<span class='math-var'>S</span>) dari data tunggal: 6, 8, 10, 10, 11?",
+          options: ["&radic;3,2", "3,2", "&radic;2,8", "2,0", "&radic;4,0"],
+          correct: 0,
+          explanation: "Rata-rata <span class='x-bar'>x</span> = 45/5 = 9. Ragam <span class='math-var'>S</span><sup>2</sup> = [(6&minus;9)<sup>2</sup> + (8&minus;9)<sup>2</sup> + (10&minus;9)<sup>2</sup> + (10&minus;9)<sup>2</sup> + (11&minus;9)<sup>2</sup>]/5 = (9 + 1 + 1 + 1 + 4)/5 = 3,2. Maka <span class='math-var'>S</span> = &radic;3,2."
+        },
+        {
+          prompt: "11. Jika jangkauan data terurut <span class='math-var'>x</span> &minus; 1, 5, 7, 8, 2<span class='math-var'>x</span> + 1 adalah 10, berapakah nilai <span class='math-var'>x</span>?",
+          options: ["8", "7", "9", "6", "10"],
+          correct: 0,
+          explanation: "Jangkauan = maksimum &minus; minimum &rarr; (2<span class='math-var'>x</span> + 1) &minus; (<span class='math-var'>x</span> &minus; 1) = 10 &rarr; <span class='math-var'>x</span> + 2 = 10 &rarr; <span class='math-var'>x</span> = 8."
+        },
+        {
+          prompt: "12. Kelompok A (10 siswa) memiliki rata-rata nilai 80, sedangkan Kelompok B (15 siswa) memiliki rata-rata nilai 70. Berapakah rata-rata gabungan kedua kelompok?",
+          options: ["74", "75", "76", "73", "74,5"],
+          correct: 0,
+          explanation: "<span class='x-bar'>x</span><sub>gab</sub> = (10 &times; 80 + 15 &times; 70) / (10 + 15) = (800 + 1.050) / 25 = 1.850 / 25 = 74."
+        },
+        {
+          prompt: "13. Nilai ujian suatu kelas memiliki rata-rata 64 dan simpangan baku 8. Jika seluruh nilai dikalikan 1,25 lalu dikurangi 10, berapakah rata-rata dan simpangan baku yang baru?",
+          options: ["70 dan 10", "80 dan 10", "70 dan 8", "80 dan 0", "72 dan 10"],
+          correct: 0,
+          explanation: "Mean baru = 1,25(64) &minus; 10 = 80 &minus; 10 = 70. Simpangan baku baru = 1,25 &times; 8 = 10."
+        },
+        {
+          prompt: "14. Diketahui Kuartil Bawah <span class='math-var'>Q</span><sub>1</sub> = 42,5 dan Kuartil Atas <span class='math-var'>Q</span><sub>3</sub> = 68,5. Berapakah Simpangan Kuartil (<span class='math-var'>Q</span><sub>d</sub>) dari data tersebut?",
+          options: ["13", "26", "15", "12,5", "14"],
+          correct: 0,
+          explanation: "Simpangan kuartil <span class='math-var'>Q</span><sub>d</sub> = &frac12;(<span class='math-var'>Q</span><sub>3</sub> &minus; <span class='math-var'>Q</span><sub>1</sub>) = &frac12;(68,5 &minus; 42,5) = &frac12; &times; 26 = 13."
+        },
+        {
+          prompt: "15. Pada histogram data berkelompok, kelas dengan batang tertinggi (<span class='math-var'>f</span> = 18) memiliki tepi bawah 59,5 dan tepi atas 64,5. Jika kelas sebelumnya <span class='math-var'>f</span> = 12 dan kelas sesudahnya <span class='math-var'>f</span> = 15, berapakah nilai Modusnya?",
+          options: ["62,83", "61,50", "63,00", "62,17", "63,33"],
+          correct: 0,
+          explanation: "<span class='math-var'>Tb</span> = 59,5; <span class='math-var'>p</span> = 64,5 &minus; 59,5 = 5; <span class='math-var'>d</span><sub>1</sub> = 18 &minus; 12 = 6; <span class='math-var'>d</span><sub>2</sub> = 18 &minus; 15 = 3. <span class='math-var'>Mo</span> = 59,5 + (6 / (6 + 3)) &times; 5 = 59,5 + 3,33... = 62,83."
+        }
+      ];
+
+      function prepareShuffledQuestion(rawQuestion) {
+        const tagged = rawQuestion.options.map(function (text, idx) {
+          return {
+            text: text,
+            isCorrect: idx === rawQuestion.correct
+          };
+        });
+
+        for (let i = tagged.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = tagged[i];
+          tagged[i] = tagged[j];
+          tagged[j] = temp;
+        }
+
+        return {
+          prompt: rawQuestion.prompt,
+          options: tagged.map(function (item) { return item.text; }),
+          correct: tagged.findIndex(function (item) { return item.isCorrect; }),
+          explanation: rawQuestion.explanation
+        };
+      }
+
+      function showScreen(screenId) {
+        document.querySelectorAll(".screen").forEach(function (el) {
+          el.classList.remove("active");
+        });
+        const target = document.getElementById(screenId);
+        if (target) {
+          target.classList.add("active");
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function chooseCharacter(key) {
+        if (!CHARACTERS[key]) return;
+        gameState.charKey = key;
+        gameState.charTitle = CHARACTERS[key].title;
+        document.getElementById("char-archer").classList.toggle("selected", key === "archer");
+        document.getElementById("char-strategist").classList.toggle("selected", key === "strategist");
+        if (!document.getElementById("hud-bar").classList.contains("hidden")) {
+          refreshHud();
+        }
+      }
+
+      function refreshHud() {
+        const hud = document.getElementById("hud-bar");
+        hud.classList.remove("hidden");
+        hud.classList.add("flex");
+        const shortRole = gameState.charKey === "archer" ? "🏹" : "🧭";
+        document.getElementById("hud-tribut").textContent = shortRole + " " + (gameState.name || "Tribut");
+        document.getElementById("hud-hp").textContent = gameState.hp > 0 ? "❤️".repeat(gameState.hp) : "💔 (0 HP)";
+        document.getElementById("hud-score").textContent = String(gameState.score);
+      }
+
+      function renderSectorMap(containerId, activeIdx) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = SECTOR_LABELS.map(function (label, idx) {
+          let stateClass = "sector-pill";
+          let prefix = "";
+          if (idx < activeIdx) {
+            stateClass += " done";
+            prefix = "✓ ";
+          } else if (idx === activeIdx) {
+            stateClass += " active";
+          }
+          return '<div class="' + stateClass + '">' + prefix + label + "</div>";
+        }).join("");
+      }
+
+      function buildArenaSvg(sectorIdx, options) {
+        const opts = options || {};
+        const stepRatio = Math.max(0, Math.min(1, opts.ratio || 0));
+        const solvedCount = opts.solvedCount || 0;
+        const charRoleEmoji = gameState.charKey === "archer" ? "🏹" : "🧭";
+
+        if (sectorIdx === 0) {
+          const markerX = 95 + stepRatio * 510;
+          const markerY = 166;
+          const beacon1Opacity = solvedCount >= 1 ? 1 : 0.2;
+          const beacon2Opacity = solvedCount >= 2 ? 1 : 0.2;
+          return (
+            '<svg viewBox="0 0 760 220" role="img" aria-label="Visualisasi Arena The Cornucopia dan Gerbang Arena">' +
+            '<defs>' +
+            '<linearGradient id="cornSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#131c2e" /><stop offset="100%" stop-color="#1d2432" /></linearGradient>' +
+            '<linearGradient id="hornGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f7cf6e" /><stop offset="55%" stop-color="#c98e22" /><stop offset="100%" stop-color="#6f490c" /></linearGradient>' +
+            "</defs>" +
+            '<rect width="760" height="220" fill="url(#cornSky)" />' +
+            '<path d="M0 148 Q190 132 380 146 T760 142 L760 220 L0 220 Z" fill="#1b2636" />' +
+            '<rect x="0" y="162" width="760" height="58" fill="#232c3b" />' +
+            '<line x1="95" y1="184" x2="645" y2="184" stroke="#475569" stroke-width="4" stroke-dasharray="8 6" />' +
+            '<line x1="95" y1="184" x2="' + markerX + '" y2="184" stroke="#f7cf6e" stroke-width="4" />' +
+            '<path d="M45 152 C35 92, 95 45, 168 62 C192 68, 206 94, 198 118 C186 146, 132 158, 75 158 Z" fill="url(#hornGrad)" stroke="#fde68a" stroke-width="2" />' +
+            '<ellipse cx="182" cy="96" rx="18" ry="30" transform="rotate(-18 182 96)" fill="#0f172a" stroke="#f7cf6e" stroke-width="2" />' +
+            '<text x="115" y="42" fill="#f7cf6e" font-size="12" font-weight="700" text-anchor="middle">THE CORNUCOPIA</text>' +
+            '<rect x="255" y="138" width="84" height="10" rx="3" fill="#b45309" stroke="#fbbf24" stroke-width="1.2" />' +
+            '<rect x="265" y="148" width="6" height="18" fill="#78350f" />' +
+            '<rect x="323" y="148" width="6" height="18" fill="#78350f" />' +
+            '<rect x="272" y="128" width="16" height="10" rx="2" fill="#38bdf8" opacity="0.85" />' +
+            '<rect x="294" y="125" width="18" height="13" rx="2" fill="#fbbf24" opacity="0.9" />' +
+            '<text x="297" y="116" fill="#cbd5e1" font-size="11" font-weight="600" text-anchor="middle">Meja Suplai</text>' +
+            '<g class="beacon-glow" opacity="' + beacon1Opacity + '"><circle cx="375" cy="184" r="11" fill="rgba(251, 191, 36, 0.25)" class="beacon-pulse" /><circle cx="375" cy="184" r="6" fill="#fbbf24" /></g>' +
+            '<g class="beacon-glow" opacity="' + beacon2Opacity + '"><circle cx="515" cy="184" r="11" fill="rgba(74, 222, 128, 0.28)" class="beacon-pulse" /><circle cx="515" cy="184" r="6" fill="#4ade80" /></g>' +
+            '<rect x="625" y="88" width="14" height="76" rx="2" fill="#334155" stroke="#f7cf6e" stroke-width="1.5" />' +
+            '<rect x="692" y="88" width="14" height="76" rx="2" fill="#334155" stroke="#f7cf6e" stroke-width="1.5" />' +
+            '<path d="M620 88 Q665 56 711 88 Z" fill="#1e293b" stroke="#f7cf6e" stroke-width="2" />' +
+            '<text x="665" y="50" fill="#fde68a" font-size="11" font-weight="700" text-anchor="middle">Gerbang Arena</text>' +
+            '<g class="arena-marker-group" transform="translate(' + markerX + ", " + markerY + ')">' +
+            '<circle cx="0" cy="-14" r="16" fill="#0f172a" stroke="#f7cf6e" stroke-width="2.5" />' +
+            '<text x="0" y="-9" font-size="15" text-anchor="middle">' + charRoleEmoji + "</text>" +
+            '<rect x="-26" y="6" width="52" height="16" rx="6" fill="#e0a938" />' +
+            '<text x="0" y="17" fill="#0f172a" font-size="9" font-weight="800" text-anchor="middle">TRIBUT</text>' +
+            "</g></svg>"
+          );
+        }
+
+        if (sectorIdx === 1) {
+          const markerX = 85 + stepRatio * 555;
+          const markerY = 166;
+          const fog1Opacity = solvedCount >= 1 ? 0.14 : 0.72;
+          const fog2Opacity = solvedCount >= 2 ? 0.1 : 0.76;
+          return (
+            '<svg viewBox="0 0 760 220" role="img" aria-label="Visualisasi Arena The Dense Jungle dan Zona Kabut">' +
+            "<defs>" +
+            '<linearGradient id="jungleBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0b1d18" /><stop offset="100%" stop-color="#132a22" /></linearGradient>' +
+            '<radialGradient id="fogGrad" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="#cbd5e1" stop-opacity="0.72" /><stop offset="100%" stop-color="#64748b" stop-opacity="0.1" /></radialGradient>' +
+            "</defs>" +
+            '<rect width="760" height="220" fill="url(#jungleBg)" />' +
+            '<g fill="#143629"><polygon points="30,165 65,55 100,165" /><polygon points="85,165 128,40 170,165" /><polygon points="210,165 252,50 295,165" /><polygon points="365,165 410,38 455,165" /><polygon points="515,165 560,52 605,165" /><polygon points="625,165 675,42 725,165" /></g>' +
+            '<path d="M40 184 Q240 168 410 184 T720 180" fill="none" stroke="#334155" stroke-width="8" stroke-linecap="round" />' +
+            '<path d="M40 184 Q240 168 410 184 L' + markerX + ' 184" fill="none" stroke="#4ade80" stroke-width="5" stroke-linecap="round" />' +
+            '<g class="fog-layer-fade" opacity="' + fog1Opacity + '"><ellipse cx="320" cy="145" rx="115" ry="52" fill="url(#fogGrad)" /><text x="320" y="102" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">' + (solvedCount >= 1 ? "Kabut Zona 1 Terbuka ✓" : "Zona Kabut Mean & Modus") + "</text></g>" +
+            '<g class="fog-layer-fade" opacity="' + fog2Opacity + '"><ellipse cx="545" cy="145" rx="125" ry="54" fill="url(#fogGrad)" /><text x="545" y="102" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">' + (solvedCount >= 2 ? "Jalur Aman Hutan Terbuka ✓" : "Zona Kabut Median") + "</text></g>" +
+            '<circle cx="675" cy="176" r="14" fill="rgba(74, 222, 128, 0.22)" stroke="#4ade80" stroke-width="2" />' +
+            '<text x="675" y="68" fill="#86efac" font-size="11" font-weight="700" text-anchor="middle">Jalur Keluar Aman</text>' +
+            '<g class="arena-marker-group" transform="translate(' + markerX + ", " + markerY + ')">' +
+            '<circle cx="0" cy="-14" r="16" fill="#0f172a" stroke="#4ade80" stroke-width="2.5" />' +
+            '<text x="0" y="-9" font-size="15" text-anchor="middle">' + charRoleEmoji + "</text>" +
+            '<rect x="-26" y="6" width="52" height="16" rx="6" fill="#4ade80" />' +
+            '<text x="0" y="17" fill="#052e16" font-size="9" font-weight="800" text-anchor="middle">TRIBUT</text>' +
+            "</g></svg>"
+          );
+        }
+
+        if (sectorIdx === 2) {
+          const steps = [
+            { x: 145, y: 182 },
+            { x: 375, y: 136 },
+            { x: 595, y: 88 }
+          ];
+          const activePos = stepRatio >= 0.99 ? steps[2] : stepRatio >= 0.45 ? steps[1] : steps[0];
+          return (
+            '<svg viewBox="0 0 760 220" role="img" aria-label="Visualisasi Arena The Rocky Cliff dan Training Tower">' +
+            "<defs>" +
+            '<linearGradient id="cliffSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#171929" /><stop offset="100%" stop-color="#252236" /></linearGradient>' +
+            '<linearGradient id="rockGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#475569" /><stop offset="100%" stop-color="#1e293b" /></linearGradient>' +
+            "</defs>" +
+            '<rect width="760" height="220" fill="url(#cliffSky)" />' +
+            '<polygon points="40,220 40,185 250,185 250,138 470,138 470,90 710,90 710,220" fill="url(#rockGrad)" stroke="#64748b" stroke-width="1.5" />' +
+            '<rect x="615" y="34" width="46" height="56" fill="#1e293b" stroke="#f7cf6e" stroke-width="2" />' +
+            '<polygon points="608,34 638,14 668,34" fill="#e0a938" />' +
+            '<text x="638" y="106" fill="#fde68a" font-size="11" font-weight="700" text-anchor="middle">Training Tower (Q &amp; D)</text>' +
+            '<circle cx="145" cy="185" r="5" fill="#f7cf6e" /><text x="145" y="203" fill="#e2e8f0" font-size="10" font-weight="600" text-anchor="middle">Pijakan Dasar</text>' +
+            '<circle cx="375" cy="138" r="5" fill="' + (solvedCount >= 1 ? "#4ade80" : "#94a3b8") + '" /><text x="375" y="156" fill="#e2e8f0" font-size="10" font-weight="600" text-anchor="middle">Undakan Kuartil (Q₁)</text>' +
+            '<circle cx="595" cy="90" r="5" fill="' + (solvedCount >= 2 ? "#4ade80" : "#94a3b8") + '" /><text x="530" y="78" fill="#e2e8f0" font-size="10" font-weight="600" text-anchor="middle">Puncak Desil (D₇)</text>' +
+            '<g class="arena-marker-group" transform="translate(' + activePos.x + ", " + (activePos.y - 18) + ')">' +
+            '<circle cx="0" cy="-12" r="15" fill="#0f172a" stroke="#f7cf6e" stroke-width="2.5" />' +
+            '<text x="0" y="-7" font-size="14" text-anchor="middle">' + charRoleEmoji + "</text>" +
+            "</g></svg>"
+          );
+        }
+
+        if (sectorIdx === 3) {
+          const shieldRadius = solvedCount === 0 ? 52 : solvedCount === 1 ? 74 : 96;
+          const shieldColor = solvedCount >= 2 ? "#4ade80" : solvedCount === 1 ? "#38bdf8" : "#f7cf6e";
+          return (
+            '<svg viewBox="0 0 760 220" role="img" aria-label="Visualisasi Arena The Lightning Storm dan Perisai Energi">' +
+            "<defs>" +
+            '<linearGradient id="stormSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0d1324" /><stop offset="100%" stop-color="#192238" /></linearGradient>' +
+            "</defs>" +
+            '<rect width="760" height="220" fill="url(#stormSky)" />' +
+            '<ellipse cx="150" cy="40" rx="85" ry="24" fill="#334155" />' +
+            '<ellipse cx="380" cy="32" rx="105" ry="26" fill="#293548" />' +
+            '<ellipse cx="610" cy="42" rx="90" ry="24" fill="#334155" />' +
+            '<polyline points="175,58 152,92 174,94 148,132" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />' +
+            '<polyline points="575,58 552,94 576,96 550,136" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />' +
+            '<rect x="0" y="168" width="760" height="52" fill="#1e293b" />' +
+            '<line x1="80" y1="168" x2="680" y2="168" stroke="#64748b" stroke-width="2" />' +
+            '<g transform="translate(380, 168)">' +
+            '<path class="shield-dome-anim" d="M ' + -shieldRadius + " 0 A " + shieldRadius + " " + shieldRadius * 0.72 + " 0 0 1 " + shieldRadius + ' 0" fill="rgba(56, 189, 248, 0.14)" stroke="' + shieldColor + '" stroke-width="3" stroke-dasharray="' + (solvedCount >= 2 ? "none" : "8 5") + '" />' +
+            '<circle cx="0" cy="-20" r="16" fill="#0f172a" stroke="' + shieldColor + '" stroke-width="2.5" />' +
+            '<text x="0" y="-15" font-size="15" text-anchor="middle">' + charRoleEmoji + "</text>" +
+            '<text x="0" y="18" fill="' + shieldColor + '" font-size="11" font-weight="700" text-anchor="middle">Kubah Penyebaran Data (Level ' + solvedCount + "/2)</text>" +
+            "</g></svg>"
+          );
+        }
+
+        const capRatio = Math.max(0, Math.min(1, (opts.tryoutCorrect || 0) / TRYOUT_QUESTIONS.length));
+        const beaconX = 110 + capRatio * 540;
+        const beaconY = 166 - capRatio * 68;
+        return (
+          '<svg viewBox="0 0 760 220" role="img" aria-label="Visualisasi The Capitol Final Arena Try Out">' +
+          "<defs>" +
+          '<linearGradient id="capitolBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#191426" /><stop offset="100%" stop-color="#271d14" /></linearGradient>' +
+          "</defs>" +
+          '<rect width="760" height="220" fill="url(#capitolBg)" />' +
+          '<rect x="60" y="64" width="640" height="10" rx="3" fill="#b45309" opacity="0.7" />' +
+          '<rect x="110" y="74" width="14" height="94" fill="#475569" />' +
+          '<rect x="230" y="74" width="14" height="94" fill="#475569" />' +
+          '<rect x="373" y="74" width="14" height="94" fill="#475569" />' +
+          '<rect x="516" y="74" width="14" height="94" fill="#475569" />' +
+          '<rect x="636" y="74" width="14" height="94" fill="#475569" />' +
+          '<rect x="0" y="168" width="760" height="52" fill="#1e2433" />' +
+          '<line x1="110" y1="166" x2="650" y2="98" stroke="#64748b" stroke-width="3" stroke-dasharray="6 6" />' +
+          '<line x1="110" y1="166" x2="' + beaconX + '" y2="' + beaconY + '" stroke="#f7cf6e" stroke-width="4" />' +
+          '<polygon points="650,34 624,98 676,98" fill="rgba(247, 207, 110, 0.2)" stroke="#f7cf6e" stroke-width="2" />' +
+          '<circle cx="650" cy="30" r="7" fill="#f7cf6e" class="beacon-pulse" />' +
+          '<text x="650" y="116" fill="#fde68a" font-size="11" font-weight="700" text-anchor="middle">Puncak Capitol</text>' +
+          '<g class="arena-marker-group" transform="translate(' + beaconX + ", " + beaconY + ')">' +
+          '<circle cx="0" cy="-14" r="16" fill="#0f172a" stroke="#f7cf6e" stroke-width="2.5" />' +
+          '<text x="0" y="-9" font-size="15" text-anchor="middle">' + charRoleEmoji + "</text>" +
+          '<rect x="-34" y="6" width="68" height="16" rx="6" fill="#f7cf6e" />' +
+          '<text x="0" y="17" fill="#11141a" font-size="9" font-weight="800" text-anchor="middle">' + (opts.tryoutCorrect || 0) + "/15 BENAR</text>" +
+          "</g></svg>"
+        );
+      }
+
+      function updateChallengeArenaVisual() {
+        const sector = SECTORS[gameState.sectorIndex];
+        const totalQ = sector.questions.length;
+        const ratio = gameState.sectorSolvedCount / totalQ;
+        const pct = Math.round(ratio * 100);
+
+        document.getElementById("challenge-arena-title").textContent = sector.arenaName;
+        document.getElementById("challenge-arena-progress-badge").textContent =
+          "Progres Sektor: " + pct + "% (" + gameState.sectorSolvedCount + "/" + totalQ + " Benar)";
+        document.getElementById("challenge-arena-visual").innerHTML = buildArenaSvg(gameState.sectorIndex, {
+          ratio: ratio,
+          solvedCount: gameState.sectorSolvedCount
+        });
+      }
+
+      function updateTryoutArenaVisual() {
+        document.getElementById("tryout-arena-badge").textContent =
+          "Suar Aktif: " + gameState.tryoutCorrect + " / " + TRYOUT_QUESTIONS.length + " Soal Benar";
+        document.getElementById("tryout-arena-visual").innerHTML = buildArenaSvg(4, {
+          tryoutCorrect: gameState.tryoutCorrect
+        });
+      }
+
+      function openObjectives(event) {
+        if (event && typeof event.preventDefault === "function") {
+          event.preventDefault();
+        }
+        const nameInput = document.getElementById("input-nama");
+        const classInput = document.getElementById("input-kelas");
+        const alertBox = document.getElementById("intro-alert");
+
+        const nameVal = nameInput ? nameInput.value.trim() : "";
+        const classVal = classInput ? classInput.value.trim() : "";
+
+        if (!nameVal || !classVal) {
+          if (alertBox) {
+            alertBox.textContent = "Isi Nama Lengkap dan Kelas / Distrik terlebih dahulu, atau klik tombol 'Isi Cepat Mode Latihan' untuk langsung mencoba.";
+            alertBox.classList.remove("hidden");
+          }
+          if (!nameVal && nameInput) {
+            nameInput.focus();
+          } else if (classInput) {
+            classInput.focus();
+          }
+          return;
+        }
+
+        if (alertBox) {
+          alertBox.classList.add("hidden");
+        }
+        gameState.name = nameVal;
+        gameState.kelas = classVal;
+        document.getElementById("briefing-name").textContent = gameState.name;
+        refreshHud();
+        showScreen("screen-objectives");
+      }
+
+      function fillDemoAndStart() {
+        const nameInput = document.getElementById("input-nama");
+        const classInput = document.getElementById("input-kelas");
+        if (nameInput && !nameInput.value.trim()) {
+          nameInput.value = "Katniss Everdeen";
+        }
+        if (classInput && !classInput.value.trim()) {
+          classInput.value = "XII IPA 1 / Distrik 12";
+        }
+        openObjectives();
+      }
+
+      function startSectorLesson(idx) {
+        gameState.sectorIndex = idx;
+        const sector = SECTORS[idx];
+        renderSectorMap("map-lesson", idx);
+        document.getElementById("lesson-heading").textContent = sector.name + " — " + sector.topic;
+        document.getElementById("lesson-mentor-note").textContent = sector.mentorNote;
+
+        const tabsEl = document.getElementById("lesson-subtopic-tabs");
+        if (sector.subtopics && sector.subtopics.length > 0) {
+          tabsEl.innerHTML = "";
+          sector.subtopics.forEach(function (sub, sIdx) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.id = "subtab-btn-" + sIdx;
+            btn.className = "concept-tab-btn" + (sIdx === 0 ? " active-tab" : "");
+            btn.textContent = sub.label;
+            btn.addEventListener("click", function () {
+              selectSectorSubtopic(idx, sIdx);
+            });
+            tabsEl.appendChild(btn);
+          });
+          document.getElementById("lesson-body").innerHTML = sector.subtopics[0].html;
+        } else {
+          tabsEl.innerHTML = "";
+          document.getElementById("lesson-body").innerHTML = "";
+        }
+
+        document.getElementById("lesson-arena-title").textContent = sector.arenaName;
+        document.getElementById("lesson-arena-visual").innerHTML = buildArenaSvg(idx, {
+          ratio: 0,
+          solvedCount: 0
+        });
+        document.getElementById("lesson-arena-caption").textContent = sector.arenaCaption;
+        showScreen("screen-lesson");
+      }
+
+      function selectSectorSubtopic(sectorIdx, subIdx) {
+        const sector = SECTORS[sectorIdx];
+        if (!sector || !sector.subtopics || !sector.subtopics[subIdx]) return;
+
+        sector.subtopics.forEach(function (_, idx) {
+          const btn = document.getElementById("subtab-btn-" + idx);
+          if (btn) {
+            btn.classList.toggle("active-tab", idx === subIdx);
+          }
+        });
+        document.getElementById("lesson-body").innerHTML = sector.subtopics[subIdx].html;
+      }
+
+      function openMaterialReviewModal() {
+        const sector = SECTORS[gameState.sectorIndex];
+        if (!sector) return;
+        document.getElementById("review-modal-title").textContent = sector.name + " — " + sector.topic;
+        document.getElementById("review-modal-body").innerHTML = sector.subtopics
+          .map(function (sub) {
+            return '<div class="panel-card space-y-2">' + sub.html + "</div>";
+          })
+          .join("");
+        document.getElementById("material-review-modal").classList.add("open");
+      }
+
+      function closeMaterialReviewModal() {
+        document.getElementById("material-review-modal").classList.remove("open");
+      }
+
+      function toggleTryoutStudyGuide() {
+        const guide = document.getElementById("tryout-study-guide");
+        const btn = document.getElementById("toggle-study-guide-btn");
+        const isHidden = guide.classList.contains("hidden");
+        if (isHidden) {
+          guide.classList.remove("hidden");
+          btn.textContent = "✖ Tutup Panduan Lengkap & Rumus";
+        } else {
+          guide.classList.add("hidden");
+          btn.textContent = "📚 Buka Panduan Lengkap & Rumus";
+        }
+      }
+
+      function triggerSponsorshipRevival(nextActionCallback) {
+        gameState.pendingAfterRevival = nextActionCallback;
+        document.getElementById("revival-tribut-name").textContent = gameState.name || "Tribut";
+
+        const rawRev = REVIVAL_QUESTIONS[gameState.revivalIndex % REVIVAL_QUESTIONS.length];
+        gameState.revivalIndex += 1;
+        const shuffledRev = prepareShuffledQuestion(rawRev);
+        gameState.currentRevivalQuestion = shuffledRev;
+
+        document.getElementById("revival-question").innerHTML = shuffledRev.prompt;
+        const fb = document.getElementById("revival-feedback");
+        fb.className = "hidden mt-3 rounded-xl p-3 text-sm leading-relaxed";
+        fb.innerHTML = "";
+
+        document.getElementById("revival-continue-btn").classList.add("hidden");
+        document.getElementById("revival-penalty-btn").classList.remove("hidden");
+        document.getElementById("revival-penalty-btn").disabled = false;
+
+        const optBox = document.getElementById("revival-options");
+        optBox.innerHTML = "";
+        shuffledRev.options.forEach(function (optText, idx) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.innerHTML = '<span class="font-bold text-amber-300 mr-2">' + String.fromCharCode(65 + idx) + ".</span> " + optText;
+          btn.addEventListener("click", function () {
+            evaluateRevivalAnswer(idx, btn);
+          });
+          optBox.appendChild(btn);
+        });
+
+        document.getElementById("revival-modal").classList.add("open");
+      }
+
+      function evaluateRevivalAnswer(choiceIdx, clickedBtn) {
+        const qData = gameState.currentRevivalQuestion;
+        const allBtns = document.querySelectorAll("#revival-options .option-btn");
+        allBtns.forEach(function (b) {
+          b.disabled = true;
+        });
+        document.getElementById("revival-penalty-btn").disabled = true;
+
+        const fb = document.getElementById("revival-feedback");
+        if (choiceIdx === qData.correct) {
+          clickedBtn.classList.add("opt-correct");
+          gameState.hp = 2;
+          fb.className = "mt-3 rounded-xl p-3 text-sm leading-relaxed bg-emerald-950/80 border border-emerald-500/60 text-emerald-100";
+          fb.innerHTML = '<div class="font-bold text-emerald-300 mb-1">✅ Parasut Sponsor Berhasil Dibuka! (+2 Nyawa ❤️❤️)</div><div>' + qData.explanation + "</div>";
+        } else {
+          clickedBtn.classList.add("opt-wrong");
+          allBtns[qData.correct].classList.add("opt-correct");
+          gameState.hp = 2;
+          gameState.score = Math.max(0, gameState.score - 50);
+          fb.className = "mt-3 rounded-xl p-3 text-sm leading-relaxed bg-amber-950/80 border border-amber-500/60 text-amber-100";
+          fb.innerHTML = '<div class="font-bold text-amber-300 mb-1">🪂 Mentor Haymitch Mengaktifkan Cadangan Darurat (+2 ❤️❤️, -50 Poin)</div><div><strong>Pembahasan:</strong> ' + qData.explanation + "</div>";
+        }
+
+        refreshHud();
+        document.getElementById("revival-continue-btn").classList.remove("hidden");
+      }
+
+      function useEmergencyMentorAid() {
+        const allBtns = document.querySelectorAll("#revival-options .option-btn");
+        allBtns.forEach(function (b) {
+          b.disabled = true;
+        });
+        document.getElementById("revival-penalty-btn").disabled = true;
+
+        gameState.hp = 2;
+        gameState.score = Math.max(0, gameState.score - 50);
+        refreshHud();
+
+        const fb = document.getElementById("revival-feedback");
+        fb.className = "mt-3 rounded-xl p-3 text-sm leading-relaxed bg-amber-950/80 border border-amber-500/60 text-amber-100";
+        fb.innerHTML = '<div class="font-bold text-amber-300 mb-1">🩺 Bantuan Darurat Diterima (+2 ❤️❤️, -50 Poin)</div><div>Energi Tribut telah dipulihkan. Tetap fokus pada perhitungan berikutnya!</div>';
+        document.getElementById("revival-continue-btn").classList.remove("hidden");
+      }
+
+      function closeRevivalModal() {
+        document.getElementById("revival-modal").classList.remove("open");
+        const nextFn = gameState.pendingAfterRevival;
+        gameState.pendingAfterRevival = null;
+        if (typeof nextFn === "function") {
+          nextFn();
+        }
+      }
+
+      function startSectorChallenge() {
+        gameState.challengeIndex = 0;
+        gameState.sectorSolvedCount = 0;
+        const sector = SECTORS[gameState.sectorIndex];
+        renderSectorMap("map-challenge", gameState.sectorIndex);
+        document.getElementById("enemy-icon").textContent = sector.enemyIcon;
+        document.getElementById("enemy-title").textContent = sector.enemyTitle;
+        document.getElementById("enemy-speech").textContent = sector.enemySpeech;
+        document.getElementById("challenge-arena-log").textContent =
+          "Jawab soal statistika di bawah untuk menggerakkan penanda Tribut dan mengaktifkan jalur arena.";
+        updateChallengeArenaVisual();
+        renderChallengeQuestion();
+        showScreen("screen-challenge");
+      }
+
+      function renderChallengeQuestion() {
+        const sector = SECTORS[gameState.sectorIndex];
+        const rawQ = sector.questions[gameState.challengeIndex];
+        const qData = prepareShuffledQuestion(rawQ);
+        gameState.currentChallengeQuestion = qData;
+
+        document.getElementById("challenge-step").textContent =
+          "Tantangan " + (gameState.challengeIndex + 1) + " dari " + sector.questions.length;
+        document.getElementById("challenge-question").innerHTML = qData.prompt;
+
+        const feedback = document.getElementById("challenge-feedback");
+        feedback.className = "hidden mt-4 rounded-xl p-4 text-sm leading-relaxed";
+        feedback.innerHTML = "";
+
+        document.getElementById("challenge-next-box").classList.add("hidden");
+
+        const optionsBox = document.getElementById("challenge-options");
+        optionsBox.innerHTML = "";
+        qData.options.forEach(function (optText, idx) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.innerHTML = '<span class="font-bold text-amber-300 mr-2">' + String.fromCharCode(65 + idx) + ".</span> " + optText;
+          btn.addEventListener("click", function () {
+            evaluateChallengeAnswer(idx, btn);
+          });
+          optionsBox.appendChild(btn);
+        });
+      }
+
+      function evaluateChallengeAnswer(choiceIdx, clickedBtn) {
+        const sector = SECTORS[gameState.sectorIndex];
+        const qData = gameState.currentChallengeQuestion;
+        const allBtns = document.querySelectorAll("#challenge-options .option-btn");
+        allBtns.forEach(function (b) {
+          b.disabled = true;
+        });
+
+        const feedback = document.getElementById("challenge-feedback");
+        if (choiceIdx === qData.correct) {
+          clickedBtn.classList.add("opt-correct");
+          gameState.score += 100;
+          gameState.sectorSolvedCount += 1;
+          updateChallengeArenaVisual();
+          document.getElementById("challenge-arena-log").textContent =
+            "Jalur arena aktif! Tribut melangkah maju pada " + sector.arenaName + ".";
+          feedback.className = "mt-4 rounded-xl p-4 text-sm leading-relaxed bg-emerald-950/75 border border-emerald-500/60 text-emerald-100";
+          feedback.innerHTML = '<div class="font-bold text-emerald-300 mb-1">✅ Jawaban Tepat! (+100 Poin)</div><div>' + qData.explanation + "</div>";
+        } else {
+          clickedBtn.classList.add("opt-wrong");
+          allBtns[qData.correct].classList.add("opt-correct");
+          if (gameState.hp > 0) {
+            gameState.hp -= 1;
+          }
+          document.getElementById("challenge-arena-log").textContent =
+            "Hambatan di " + sector.arenaName + " belum terbuka penuh. Perhatikan pembahasan singkat dan lanjutkan.";
+          feedback.className = "mt-4 rounded-xl p-4 text-sm leading-relaxed bg-rose-950/75 border border-rose-500/60 text-rose-100";
+          feedback.innerHTML = '<div class="font-bold text-rose-300 mb-1">❌ Belum Tepat (-1 Nyawa)</div><div><span class="font-semibold">Pembahasan:</span> ' + qData.explanation + "</div>";
+        }
+
+        refreshHud();
+        const nextBtn = document.getElementById("challenge-next-btn");
+        const isLastInSector = gameState.challengeIndex + 1 >= sector.questions.length;
+        const isLastSector = gameState.sectorIndex + 1 >= SECTORS.length;
+        if (gameState.hp <= 0) {
+          nextBtn.textContent = "Aktifkan Parasut Sponsor Mentor 🪂";
+        } else if (!isLastInSector) {
+          nextBtn.textContent = "Tantangan Berikutnya ➡️";
+        } else if (!isLastSector) {
+          nextBtn.textContent = "Lanjut ke " + SECTORS[gameState.sectorIndex + 1].name + " ➡️";
+        } else {
+          nextBtn.textContent = "Masuk ke Sektor 5: Final Try Out 🏆";
+        }
+        document.getElementById("challenge-next-box").classList.remove("hidden");
+      }
+
+      function proceedAfterChallengeStep() {
+        const sector = SECTORS[gameState.sectorIndex];
+        if (gameState.challengeIndex + 1 < sector.questions.length) {
+          gameState.challengeIndex += 1;
+          renderChallengeQuestion();
+        } else if (gameState.sectorIndex + 1 < SECTORS.length) {
+          startSectorLesson(gameState.sectorIndex + 1);
+        } else {
+          beginFinalTryout();
+        }
+      }
+
+      function advanceChallenge() {
+        if (gameState.hp <= 0) {
+          triggerSponsorshipRevival(function () {
+            proceedAfterChallengeStep();
+          });
+          return;
+        }
+        proceedAfterChallengeStep();
+      }
+
+      function beginFinalTryout() {
+        if (gameState.timerId) {
+          clearInterval(gameState.timerId);
+          gameState.timerId = null;
+        }
+        gameState.tryoutIndex = 0;
+        gameState.tryoutAnsweredCount = 0;
+        gameState.tryoutCorrect = 0;
+        gameState.secondsLeft = 900;
+        renderSectorMap("map-tryout", 4);
+        document.getElementById("tryout-arena-log").textContent =
+          "Menara suar Capitol siap dinyalakan. Jawab 15 soal Try Out untuk melangkah ke puncak.";
+        updateTryoutArenaVisual();
+        showScreen("screen-tryout");
+        startCountdownTimer();
+        renderTryoutQuestion();
+      }
+
+      function formatClock(totalSec) {
+        const safeSec = Math.max(0, totalSec);
+        const mins = String(Math.floor(safeSec / 60)).padStart(2, "0");
+        const secs = String(safeSec % 60).padStart(2, "0");
+        return mins + ":" + secs;
+      }
+
+      function startCountdownTimer() {
+        if (gameState.timerId) {
+          clearInterval(gameState.timerId);
+          gameState.timerId = null;
+        }
+        const timerEl = document.getElementById("tryout-timer");
+        timerEl.textContent = "⏱️ Sisa Waktu: " + formatClock(gameState.secondsLeft);
+
+        gameState.timerId = setInterval(function () {
+          gameState.secondsLeft -= 1;
+          timerEl.textContent = "⏱️ Sisa Waktu: " + formatClock(gameState.secondsLeft);
+          if (gameState.secondsLeft <= 0) {
+            clearInterval(gameState.timerId);
+            gameState.timerId = null;
+            goToReflectionScreen();
+          }
+        }, 1000);
+      }
+
+      function renderTryoutQuestion() {
+        const rawQ = TRYOUT_QUESTIONS[gameState.tryoutIndex];
+        const qData = prepareShuffledQuestion(rawQ);
+        gameState.currentTryoutQuestion = qData;
+
+        document.getElementById("tryout-progress").textContent =
+          "Soal " + (gameState.tryoutIndex + 1) + " dari " + TRYOUT_QUESTIONS.length;
+        document.getElementById("tryout-score-tally").textContent =
+          "Benar: " + gameState.tryoutCorrect + " | Dijawab: " + gameState.tryoutAnsweredCount + "/" + TRYOUT_QUESTIONS.length;
+        document.getElementById("tryout-question").innerHTML = qData.prompt;
+
+        const feedback = document.getElementById("tryout-feedback");
+        feedback.className = "hidden mt-4 rounded-xl p-4 text-sm leading-relaxed";
+        feedback.innerHTML = "";
+
+        document.getElementById("tryout-next-box").classList.add("hidden");
+
+        const optionsBox = document.getElementById("tryout-options");
+        optionsBox.innerHTML = "";
+        qData.options.forEach(function (optText, idx) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.innerHTML = '<span class="font-bold text-amber-300 mr-2">' + String.fromCharCode(65 + idx) + ".</span> " + optText;
+          btn.addEventListener("click", function () {
+            evaluateTryoutAnswer(idx, btn);
+          });
+          optionsBox.appendChild(btn);
+        });
+      }
+
+      function evaluateTryoutAnswer(choiceIdx, clickedBtn) {
+        const qData = gameState.currentTryoutQuestion;
+        const allBtns = document.querySelectorAll("#tryout-options .option-btn");
+        allBtns.forEach(function (b) {
+          b.disabled = true;
+        });
+
+        gameState.tryoutAnsweredCount += 1;
+        const feedback = document.getElementById("tryout-feedback");
+        if (choiceIdx === qData.correct) {
+          clickedBtn.classList.add("opt-correct");
+          gameState.score += 120;
+          gameState.tryoutCorrect += 1;
+          updateTryoutArenaVisual();
+          document.getElementById("tryout-arena-log").textContent =
+            "Suar Capitol menyala! (" + gameState.tryoutCorrect + "/15 jawaban benar) — Posisi Tribut naik menuju puncak.";
+          feedback.className = "mt-4 rounded-xl p-4 text-sm leading-relaxed bg-emerald-950/75 border border-emerald-500/60 text-emerald-100";
+          feedback.innerHTML = '<div class="font-bold text-emerald-300 mb-1">✅ Benar! (+120 Poin)</div><div>' + qData.explanation + "</div>";
+        } else {
+          clickedBtn.classList.add("opt-wrong");
+          allBtns[qData.correct].classList.add("opt-correct");
+          document.getElementById("tryout-arena-log").textContent =
+            "Soal ini belum menambah cahaya suar (" + gameState.tryoutCorrect + "/15 benar). Pelajari pembahasannya lalu lanjutkan.";
+          feedback.className = "mt-4 rounded-xl p-4 text-sm leading-relaxed bg-rose-950/75 border border-rose-500/60 text-rose-100";
+          feedback.innerHTML = '<div class="font-bold text-rose-300 mb-1">❌ Kurang Tepat</div><div><span class="font-semibold">Pembahasan:</span> ' + qData.explanation + "</div>";
+        }
+
+        document.getElementById("tryout-score-tally").textContent =
+          "Benar: " + gameState.tryoutCorrect + " | Dijawab: " + gameState.tryoutAnsweredCount + "/" + TRYOUT_QUESTIONS.length;
+        refreshHud();
+        const nextBtn = document.getElementById("tryout-next-btn");
+        const isLast = gameState.tryoutIndex + 1 >= TRYOUT_QUESTIONS.length;
+        nextBtn.textContent = isLast ? "Lanjut ke Refleksi Pembelajaran 📝" : "Soal Berikutnya ➡️";
+        document.getElementById("tryout-next-box").classList.remove("hidden");
+      }
+
+      function advanceTryout() {
+        if (gameState.tryoutIndex + 1 < TRYOUT_QUESTIONS.length) {
+          gameState.tryoutIndex += 1;
+          renderTryoutQuestion();
+        } else {
+          if (gameState.timerId) {
+            clearInterval(gameState.timerId);
+            gameState.timerId = null;
+          }
+          goToReflectionScreen();
+        }
+      }
+
+      function computeWinnerTitle(correctCount) {
+        if (correctCount >= 13) return "GRAND VICTOR OF PANEM STATISTICS";
+        if (correctCount >= 9) return "MASTER STRATEGIST OF STATISTICS";
+        return "ARENA SURVIVOR OF STATISTICS";
+      }
+
+      function goToReflectionScreen() {
+        const winnerTitle = computeWinnerTitle(gameState.tryoutCorrect);
+        document.getElementById("recap-stats-text").textContent =
+          "Skor Akhir: " + gameState.score + " Poin • Try Out Benar: " + gameState.tryoutCorrect + "/" + TRYOUT_QUESTIONS.length + " Soal";
+        document.getElementById("recap-title-pill").textContent = winnerTitle;
+        showScreen("screen-reflection");
+      }
+
+      function buildReflectionSummary() {
+        const mastered = document.getElementById("ref-strongest").value;
+        const practice = document.getElementById("ref-practice").value.trim() || "-";
+        const experience = document.getElementById("ref-experience").value.trim() || "-";
+        return [
+          "REFLEKSI PEMBELAJARAN — STATISTIKA SMA: ARENA PANEM",
+          "Nama Tribut: " + (gameState.name || "-"),
+          "Kelas / Distrik: " + (gameState.kelas || "-"),
+          "Skor Akhir: " + gameState.score + " Poin (Final Try Out: " + gameState.tryoutCorrect + "/" + TRYOUT_QUESTIONS.length + " Benar)",
+          "1. Materi paling dikuasai: " + mastered,
+          "2. Bagian yang perlu dilatih: " + practice,
+          "3. Pengalaman belajar: " + experience
+        ].join("\n");
+      }
+
+      function copyReflectionText() {
+        const text = buildReflectionSummary();
+        const copiedBanner = document.getElementById("reflection-copied");
+        copiedBanner.classList.add("hidden");
+
+        try {
+          const helperArea = document.createElement("textarea");
+          helperArea.value = text;
+          helperArea.setAttribute("readonly", "");
+          helperArea.style.position = "fixed";
+          helperArea.style.left = "-9999px";
+          document.body.appendChild(helperArea);
+          helperArea.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(helperArea);
+
+          if (ok) {
+            copiedBanner.textContent = "Teks refleksi berhasil disalin ke clipboard!";
+            copiedBanner.classList.remove("hidden");
+          } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              copiedBanner.textContent = "Teks refleksi berhasil disalin ke clipboard!";
+              copiedBanner.classList.remove("hidden");
+            }).catch(function () {
+              copiedBanner.textContent = "Silakan blok dan salin teks refleksi secara manual.";
+              copiedBanner.classList.remove("hidden");
+            });
+          }
+        } catch (err) {
+          copiedBanner.textContent = "Silakan blok dan salin teks refleksi secara manual.";
+          copiedBanner.classList.remove("hidden");
+        }
+      }
+
+      function generateCertificate() {
+        const experienceInput = document.getElementById("ref-experience");
+        const experience = experienceInput ? experienceInput.value.trim() : "";
+        const alertBox = document.getElementById("reflection-alert");
+
+        if (!experience) {
+          if (alertBox) {
+            alertBox.textContent = "Tuliskan kesan atau pengalaman belajarmu terlebih dahulu sebelum mengklaim sertifikat.";
+            alertBox.classList.remove("hidden");
+          }
+          if (experienceInput) {
+            experienceInput.focus();
+          }
+          return;
+        }
+
+        if (alertBox) {
+          alertBox.classList.add("hidden");
+        }
+        const winnerTitle = computeWinnerTitle(gameState.tryoutCorrect);
+
+        document.getElementById("cert-name").textContent = gameState.name || "Tribut Panem";
+        document.getElementById("cert-class").textContent =
+          "Kelas / Distrik: " + (gameState.kelas || "-") + " • " + gameState.charTitle;
+        document.getElementById("cert-score").textContent =
+          gameState.score + " Poin (Try Out: " + gameState.tryoutCorrect + "/" + TRYOUT_QUESTIONS.length + " Benar)";
+        document.getElementById("cert-title").textContent = winnerTitle;
+        document.getElementById("cert-mastered").textContent =
+          "Materi Terkuat Pilihan Tribut: " + document.getElementById("ref-strongest").value;
+        document.getElementById("cert-date").textContent =
+          new Date().toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+          });
+
+        showScreen("screen-certificate");
+      }
+
+      function restartArena() {
+        if (gameState.timerId) {
+          clearInterval(gameState.timerId);
+          gameState.timerId = null;
+        }
+        document.getElementById("revival-modal").classList.remove("open");
+        document.getElementById("material-review-modal").classList.remove("open");
+
+        gameState.hp = 3;
+        gameState.score = 0;
+        gameState.sectorIndex = 0;
+        gameState.challengeIndex = 0;
+        gameState.sectorSolvedCount = 0;
+        gameState.currentChallengeQuestion = null;
+        gameState.tryoutIndex = 0;
+        gameState.tryoutAnsweredCount = 0;
+        gameState.tryoutCorrect = 0;
+        gameState.currentTryoutQuestion = null;
+        gameState.pendingAfterRevival = null;
+        gameState.secondsLeft = 900;
+
+        document.getElementById("input-nama").value = "";
+        document.getElementById("input-kelas").value = "";
+        document.getElementById("ref-practice").value = "";
+        document.getElementById("ref-experience").value = "";
+        document.getElementById("reflection-copied").classList.add("hidden");
+        document.getElementById("reflection-alert").classList.add("hidden");
+
+        const studyGuide = document.getElementById("tryout-study-guide");
+        const studyBtn = document.getElementById("toggle-study-guide-btn");
+        if (studyGuide && studyBtn) {
+          studyGuide.classList.add("hidden");
+          studyBtn.textContent = "📚 Buka Panduan Lengkap & Rumus";
+        }
+
+        document.getElementById("hud-bar").classList.add("hidden");
+        document.getElementById("hud-bar").classList.remove("flex");
+
+        chooseCharacter("archer");
+        showScreen("screen-intro");
+      }
+
+      function bindEvents() {
+        const introForm = document.getElementById("intro-form");
+        if (introForm) {
+          introForm.addEventListener("submit", openObjectives);
+        }
+
+        const demoBtn = document.getElementById("btn-demo-fill");
+        if (demoBtn) {
+          demoBtn.addEventListener("click", fillDemoAndStart);
+        }
+
+        document.querySelectorAll(".char-card").forEach(function (card) {
+          const key = card.getAttribute("data-char");
+          card.addEventListener("click", function () {
+            chooseCharacter(key);
+          });
+          card.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              chooseCharacter(key);
+            }
+          });
+        });
+
+        const enterSector1Btn = document.getElementById("btn-enter-sector-1");
+        if (enterSector1Btn) {
+          enterSector1Btn.addEventListener("click", function () {
+            startSectorLesson(0);
+          });
+        }
+
+        const backIntroBtn = document.getElementById("btn-back-intro");
+        if (backIntroBtn) {
+          backIntroBtn.addEventListener("click", function () {
+            showScreen("screen-intro");
+          });
+        }
+
+        const startChallengeBtn = document.getElementById("btn-start-challenge");
+        if (startChallengeBtn) {
+          startChallengeBtn.addEventListener("click", startSectorChallenge);
+        }
+
+        const reviewMatBtn = document.getElementById("btn-review-material");
+        if (reviewMatBtn) {
+          reviewMatBtn.addEventListener("click", openMaterialReviewModal);
+        }
+
+        const closeRevTop = document.getElementById("btn-close-review-top");
+        if (closeRevTop) {
+          closeRevTop.addEventListener("click", closeMaterialReviewModal);
+        }
+
+        const closeRevBottom = document.getElementById("btn-close-review-bottom");
+        if (closeRevBottom) {
+          closeRevBottom.addEventListener("click", closeMaterialReviewModal);
+        }
+
+        const challengeNextBtn = document.getElementById("challenge-next-btn");
+        if (challengeNextBtn) {
+          challengeNextBtn.addEventListener("click", advanceChallenge);
+        }
+
+        const toggleStudyBtn = document.getElementById("toggle-study-guide-btn");
+        if (toggleStudyBtn) {
+          toggleStudyBtn.addEventListener("click", toggleTryoutStudyGuide);
+        }
+
+        const tryoutNextBtn = document.getElementById("tryout-next-btn");
+        if (tryoutNextBtn) {
+          tryoutNextBtn.addEventListener("click", advanceTryout);
+        }
+
+        const claimCertBtn = document.getElementById("btn-claim-cert");
+        if (claimCertBtn) {
+          claimCertBtn.addEventListener("click", generateCertificate);
+        }
+
+        const copyRefBtn = document.getElementById("btn-copy-reflection");
+        if (copyRefBtn) {
+          copyRefBtn.addEventListener("click", copyReflectionText);
+        }
+
+        const printCertBtn = document.getElementById("btn-print-cert");
+        if (printCertBtn) {
+          printCertBtn.addEventListener("click", function () {
+            window.print();
+          });
+        }
+
+        const restartBtn = document.getElementById("btn-restart-arena");
+        if (restartBtn) {
+          restartBtn.addEventListener("click", restartArena);
+        }
+
+        const revivalPenaltyBtn = document.getElementById("revival-penalty-btn");
+        if (revivalPenaltyBtn) {
+          revivalPenaltyBtn.addEventListener("click", useEmergencyMentorAid);
+        }
+
+        const revivalContinueBtn = document.getElementById("revival-continue-btn");
+        if (revivalContinueBtn) {
+          revivalContinueBtn.addEventListener("click", closeRevivalModal);
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bindEvents);
+      } else {
+        bindEvents();
+      }
+    })();
+  </script>
+</body>
+</html>
